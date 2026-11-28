@@ -134,7 +134,7 @@ test.describe('the home page', () => {
       return Boolean(h1.compareDocumentPosition(canvas) & Node.DOCUMENT_POSITION_FOLLOWING);
     });
     expect(before).toBe(true);
-    // A phone opens on "At a glance", so the drawing is not shown first (card 7541):
+    // A phone opens on "At a glance", so the drawing is not shown first:
     // the heading must sit above whichever view is showing.
     const h1 = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
     const views = (await page.locator('#map-views').boundingBox())!;
