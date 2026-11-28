@@ -15,13 +15,14 @@
 // Text from the map file is only ever set as textContent, never as markup.
 import { connectionsOf, typeLabel } from '../../lib/graph/connections';
 import { freeArea, type Rect } from '../../lib/graph/fit';
+import { cullLabels, nearestWithin, type Box, type CullItem } from '../../lib/graph/labels';
 import { kindName, layerLabel, type Graph } from '../../lib/graph/model';
 import type { Layout } from '../../lib/graph/layout';
 import { shortestPath, type PathResult } from '../../lib/graph/path';
 import { readPayload } from '../../lib/graph/payload';
 import { routeLit, routeView, type RouteInput, type RouteStep, type RouteView } from '../../lib/graph/routes';
-import { DEFAULT_STATE, queryToState, stateToQuery, type MapState } from '../../lib/graph/url-state';
-import { DRAWN_VIEWS, VIEW_LABELS, type DrawnView, type ViewName } from '../../lib/graph/view-common';
+import { DEFAULT_STATE, queryToState, startView, stateToQuery, type MapState } from '../../lib/graph/url-state';
+import { DRAWN_VIEWS, stepFor, VIEW_LABELS, type DrawnView, type ViewName } from '../../lib/graph/view-common';
 import { MapCamera } from './camera';
 import { Drawings } from './drawings';
 import { MapRenderer } from './render';
@@ -87,7 +88,18 @@ export async function startViewer(): Promise<void> {
   const svg = document.getElementById('map-drawing') as SVGSVGElement | null;
   const mvStage = byId<HTMLElement>('mv-stage');
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // A phone is a window up to 760 pixels wide: the breakpoint the stylesheets already use for the phone layout.
   const narrowQuery = window.matchMedia('(max-width: 760px)');
+  const isPhone = () => narrowQuery.matches;
+  const frame = byId<HTMLElement>('map-frame');
+  const fullOpen = byId<HTMLButtonElement>('map-full-open');
+  const fullClose = byId<HTMLButtonElement>('map-full-close');
+  /** The view the explorer opens on: "At a glance" on a phone when the address names nothing. */
+  const start = startView(window.location.search, isPhone());
+  /** Whether the whole map is open full screen (phone only). */
+  let full = false;
+  /** Whether the data is in and the views wired, so a control may act. */
+  let loaded = false;
   let renderer: MapRenderer | null = null;
   let camera: MapCamera | null = null;
   stage.dataset.motion = motionQuery.matches ? 'reduced' : 'full';
@@ -126,6 +138,8 @@ export async function startViewer(): Promise<void> {
     for (const node of [lead, list, tools, stack, switcher, note]) {
       // The headline is on its way out once exploring starts, though it is still fading.
       if (!shown(node) || (node === lead && explorer.dataset.state !== 'landing')) continue;
+      // On a phone the panels are a sheet fixed to the foot of the screen; only full screen do they lie over the drawing.
+      if (isPhone() && !full && (node === stack || node === tools)) continue;
       const r = node.getBoundingClientRect();
       obstacles.push({ left: r.left - c.left, top: r.top - c.top, width: r.width, height: r.height });
     }
@@ -156,7 +170,11 @@ export async function startViewer(): Promise<void> {
     updateFreeArea({ animate: true });
     if (options.focusSearch) focusList();
   }
-  document.getElementById('explore')?.addEventListener('click', () => enterExploring({ focusSearch: true }));
+  // On a phone, exploring is the whole map full screen; the headline stays for when it closes.
+  document.getElementById('explore')?.addEventListener('click', (ev) => {
+    if (isPhone()) void openFull(ev.currentTarget as HTMLElement);
+    else enterExploring({ focusSearch: true });
+  });
 
   // ---- panels that open and close ------------------------------------------
   const toggles = new Map<string, HTMLButtonElement>();
@@ -185,9 +203,9 @@ export async function startViewer(): Promise<void> {
     });
   }
 
-  // The list's heading becomes the button that folds it away. Beside the
-  // drawing it starts folded, so the drawing has the room; on a phone it sits
-  // beneath the drawing and starts open.
+  // The list's heading becomes the button that folds it away. It starts
+  // folded: beside the drawing so the drawing has the room, and on a phone so
+  // the page stays short.
   const listHeading = list.querySelector<HTMLElement>('h2[data-toggles]');
   const listBody = listHeading ? byId<HTMLElement>(listHeading.dataset.toggles!) : null;
   let listToggle: HTMLButtonElement | null = null;
@@ -210,7 +228,7 @@ export async function startViewer(): Promise<void> {
       foldList(button.getAttribute('aria-expanded') !== 'true');
       updateFreeArea({ animate: true });
     });
-    if (window.matchMedia('(min-width: 761px)').matches) foldList(false);
+    foldList(false);
   }
   const openList = () => {
     enterExploring();
@@ -254,7 +272,7 @@ export async function startViewer(): Promise<void> {
 
   let state: MapState = { ...DEFAULT_STATE };
   const writeAddress = () => {
-    const query = stateToQuery(state);
+    const query = stateToQuery(state, start);
     window.history.replaceState(null, '', `${window.location.pathname}${query}${window.location.hash}`);
   };
   const nameOf = (id: string) => graph.byId.get(id)?.name ?? id;
@@ -321,11 +339,7 @@ export async function startViewer(): Promise<void> {
     });
     const clear = el('button', { className: 'map-btn', text: 'Clear selection' });
     clear.type = 'button';
-    clear.addEventListener('click', () => {
-      select(null);
-      (view === 'network' ? canvas : stage.querySelector<HTMLElement>(`[data-view-pane="${view}"] .mk[tabindex="0"]`) ?? search).focus();
-      say('Selection cleared.');
-    });
+    clear.addEventListener('click', clearSelection);
     actions.append(fromHere, toHere, clear);
     selectionBody.append(actions);
     if (c.total === 0) {
@@ -356,6 +370,20 @@ export async function startViewer(): Promise<void> {
       selectionBody.append(block);
     }
   }
+
+  /** Clears the selection and puts focus back in the view, where the selection was made. */
+  function clearSelection() {
+    select(null);
+    (view === 'network' ? canvas : stage.querySelector<HTMLElement>(`[data-view-pane="${view}"] .mk[tabindex="0"]`) ?? search).focus();
+    say('Selection cleared.');
+  }
+  // On a phone the selected page is a sheet over the foot of the screen, closed by its own button or Escape.
+  byId<HTMLButtonElement>('selection-close').addEventListener('click', clearSelection);
+  selectionPanel.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Escape' || !isPhone() || !state.node) return;
+    ev.preventDefault();
+    clearSelection();
+  });
 
   /** Brings a page's mark into sight in the view shown. */
   function bringIntoView(id: string) {
@@ -391,6 +419,7 @@ export async function startViewer(): Promise<void> {
     updateNote();
     updateFreeArea({ animate: true });
     if (id && move) bringIntoView(id);
+    scheduleCull();
     writeAddress();
     if (id && announce) {
       const node = graph.byId.get(id)!;
@@ -555,9 +584,11 @@ export async function startViewer(): Promise<void> {
   stage.addEventListener('focusin', (ev) => {
     const m = markOf(ev.target);
     if (m instanceof SVGElement) drawings.setPointed(m.dataset.id ?? null);
+    scheduleCull();
   });
   stage.addEventListener('focusout', (ev) => {
     if (!markOf(ev.relatedTarget)) drawings.setPointed(null);
+    scheduleCull();
   });
   stage.addEventListener(
     'click',
@@ -569,6 +600,13 @@ export async function startViewer(): Promise<void> {
         return;
       }
       const target = ev.target instanceof Element ? ev.target : null;
+      // A tap or click on the whole map on a phone; a key press on a mark (detail 0) chooses that mark as anywhere else.
+      if (svg && target && svg.contains(target) && isPhone() && ev.detail > 0) {
+        ev.preventDefault();
+        const r = svg.getBoundingClientRect();
+        tapAt({ x: ev.clientX - r.left, y: ev.clientY - r.top });
+        return;
+      }
       const link = target?.closest('a.list-link');
       if (link) {
         ev.preventDefault();
@@ -630,6 +668,8 @@ export async function startViewer(): Promise<void> {
       }
     }
     if (ev.key === 'Escape' && state.node) {
+      // Handled here, so the same key does not also close the full-screen map.
+      ev.preventDefault();
       select(null);
       say('Selection cleared.');
     }
@@ -659,6 +699,11 @@ export async function startViewer(): Promise<void> {
       if (!last) return;
       const p = local(ev);
       pointers.set(ev.pointerId, p);
+      // On a phone, off full screen, the drawing is a preview: the page scrolls under the finger and a tap opens it.
+      if (isPhone() && !full) {
+        moved += Math.abs(p.x - last.x) + Math.abs(p.y - last.y);
+        return;
+      }
       if (pointers.size === 2) {
         const [a, b] = [...pointers.values()];
         const d = Math.hypot(a.x - b.x, a.y - b.y);
@@ -698,8 +743,34 @@ export async function startViewer(): Promise<void> {
     );
     narrowQuery.addEventListener('change', () => {
       cam.wheelOnly = narrowQuery.matches;
+      if (!narrowQuery.matches && full) void closeFull();
       cam.fit();
+      scheduleCull();
     });
+    cam.onApply = scheduleCull;
+  }
+
+  /**
+   * A tap on the whole map on a phone. Marks are small, so a tap means the
+   * nearest page within a finger's width (labels.ts, TAP_RADIUS), not only the
+   * one exactly under it. Off full screen the drawing is a preview, and a tap
+   * opens it full screen, choosing the page tapped if there is one.
+   */
+  function tapAt(p: { x: number; y: number }) {
+    if (!svg || !camera) return;
+    const points: { id: string; x: number; y: number }[] = [];
+    for (const m of svg.querySelectorAll<SVGElement>('.mk[data-id][data-x]')) {
+      if (!m.getClientRects().length) continue;
+      points.push({ id: m.dataset.id!, ...camera.toScreen(Number(m.dataset.x), Number(m.dataset.y)) });
+    }
+    const id = nearestWithin(points, p.x, p.y);
+    if (!full) {
+      void openFull(fullOpen).then(() => {
+        if (id) select(id);
+      });
+      return;
+    }
+    if (id) select(id);
   }
 
   // ---- the network canvas: pointer, wheel and keys (unchanged from the single view) ----------
@@ -1004,10 +1075,11 @@ export async function startViewer(): Promise<void> {
   });
   let switching = 0;
 
-  async function setView(next: ViewName, options: { announce?: boolean; focusButton?: boolean } = {}) {
+  async function setView(next: ViewName, options: { announce?: boolean; focusButton?: boolean; landing?: boolean } = {}) {
     const ticket = ++switching;
     explorer.dataset.ready = 'false';
-    if (next !== 'map') enterExploring();
+    // A phone's own first view opens beneath the headline, which stays.
+    if (next !== 'map' && !options.landing) enterExploring();
     if (isDrawn(next)) {
       try {
         await drawings.ensure(next);
@@ -1043,6 +1115,7 @@ export async function startViewer(): Promise<void> {
     if (next === 'map') camera?.refresh();
     updateNote();
     updateFreeArea();
+    scheduleCull();
     writeAddress();
     if (options.focusButton) viewButtons.find((b) => b.dataset.viewButton === next)?.focus();
     if (options.announce) {
@@ -1052,7 +1125,133 @@ export async function startViewer(): Promise<void> {
     explorer.dataset.ready = 'true';
   }
 
-  for (const b of viewButtons) b.addEventListener('click', () => void setView(b.dataset.viewButton as ViewName, { announce: true }));
+  for (const b of viewButtons) {
+    b.addEventListener('click', () => {
+      // On a phone the whole map is used full screen: its button opens it there.
+      if (isPhone() && b.dataset.viewButton === 'map') void openFull(b);
+      else void setView(b.dataset.viewButton as ViewName, { announce: true });
+    });
+  }
+
+  // ---- the whole map full screen, on a phone ----------------------------------------------
+  // A dialog over the page: the drawing fills the screen, its controls lie on
+  // its top edge, and the panels rise as a sheet from the foot. One finger
+  // moves the map and two zoom it. Focus moves in to Close and returns to
+  // whatever opened it; the page behind is inert and does not scroll. Close or
+  // Escape leave it, back on the view the visitor came from.
+  let fullOpener: HTMLElement | null = null;
+  let fullReturn: ViewName | null = null;
+  const inerted: HTMLElement[] = [];
+
+  async function openFull(opener: HTMLElement | null) {
+    if (!loaded || full || !isPhone() || !svg || !camera) return;
+    fullOpener = opener;
+    fullReturn = view !== 'map' ? view : null;
+    if (view !== 'map') await setView('map', { landing: true });
+    full = true;
+    explorer.classList.add('is-full');
+    document.documentElement.classList.add('map-full-open');
+    frame.setAttribute('role', 'dialog');
+    frame.setAttribute('aria-modal', 'true');
+    frame.setAttribute('aria-label', VIEW_LABELS.map);
+    // Everything else on the page is out of reach while the map is open.
+    for (let node: HTMLElement | null = frame; node && node !== document.body; node = node.parentElement) {
+      for (const sibling of node.parentElement?.children ?? []) {
+        if (sibling === node || !(sibling instanceof HTMLElement) || sibling.inert || sibling.tagName === 'SCRIPT') continue;
+        sibling.inert = true;
+        inerted.push(sibling);
+      }
+    }
+    camera.labelRoom = 0;
+    camera.refresh();
+    camera.moved = false;
+    updateFreeArea();
+    if (state.node) bringIntoView(state.node);
+    fullClose.focus();
+    scheduleCull();
+  }
+
+  async function closeFull() {
+    if (!full) return;
+    full = false;
+    explorer.classList.remove('is-full');
+    document.documentElement.classList.remove('map-full-open');
+    frame.removeAttribute('role');
+    frame.removeAttribute('aria-modal');
+    frame.removeAttribute('aria-label');
+    for (const node of inerted.splice(0)) node.inert = false;
+    if (fullReturn) await setView(fullReturn, { landing: isLanding() });
+    fullReturn = null;
+    if (camera) camera.labelRoom = null;
+    camera?.refresh();
+    camera?.fit();
+    updateFreeArea();
+    scheduleCull();
+    // Back to what opened it; if that has gone (the headline after exploring), to the button on the map's edge.
+    const back = fullOpener && shown(fullOpener) ? fullOpener : shown(fullOpen) ? fullOpen : viewButtons.find((b) => b.dataset.viewButton === 'map');
+    back?.focus();
+    fullOpener = null;
+  }
+
+  fullOpen.addEventListener('click', () => void openFull(fullOpen));
+  fullClose.addEventListener('click', () => void closeFull());
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Escape' || !full || ev.defaultPrevented) return;
+    ev.preventDefault();
+    void closeFull();
+  });
+
+  // ---- the whole map's labels on a phone ---------------------------------------------------
+  // The labels were placed at build time for each step of the zoom. On a
+  // phone the page also keeps them inside the part of the drawing nothing
+  // covers, clear of each other, and fewer of them (labels.ts, cullLabels).
+  // The rest carry is-culled until the camera or the selection changes.
+  let cullFrame = 0;
+  const culled = new Set<Element>();
+  function scheduleCull() {
+    if (!svg || cullFrame) return;
+    cullFrame = requestAnimationFrame(() => {
+      cullFrame = 0;
+      cullNow();
+    });
+  }
+  function cullNow() {
+    if (!svg || !camera) return;
+    for (const el of culled) el.classList.remove('is-culled');
+    culled.clear();
+    if (!isPhone() || view !== 'map') return;
+    const r = svg.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return;
+    const f = camera.freeArea;
+    const bounds: Box = [r.left + Math.max(0, f.left), r.top + Math.max(0, f.top), r.left + Math.min(r.width, f.left + f.width), r.top + Math.min(r.height, f.top + f.height)];
+    const labels = [...svg.querySelectorAll<SVGElement>('.lb')];
+    const items: CullItem[] = [];
+    labels.forEach((el, i) => {
+      const b = el.getBoundingClientRect();
+      if (b.width <= 0 || b.height <= 0) return;
+      const tier = Number(/\bt(\d)\b/.exec(el.getAttribute('class') ?? '')?.[1] ?? 9);
+      const c = el.classList;
+      // The chosen and pointed pages first, then the centre and the groups, then the rest by the zoom step they were placed for.
+      const priority = c.contains('is-sel') ? 1000 : c.contains('is-pt') ? 900 : c.contains('lb-centre') ? 800 : c.contains('lb-grp') || c.contains('lb-arc') ? 500 - tier : 100 - tier * 10;
+      items.push({ id: String(i), box: [b.left, b.top, b.right, b.bottom], priority });
+    });
+    const keep = cullLabels(items, { bounds, max: 12 + 6 * stepFor(camera.scale) });
+    for (const item of items) {
+      if (keep.has(item.id)) continue;
+      const el = labels[Number(item.id)];
+      el.classList.add('is-culled');
+      culled.add(el);
+    }
+  }
+
+  // ---- the business structure beneath the whole map, on a phone ---------------------------
+  const treeToggle = byId<HTMLButtonElement>('tree-toggle');
+  const treeBody = byId<HTMLElement>('tree-body');
+  treeToggle.addEventListener('click', () => {
+    const open = treeToggle.getAttribute('aria-expanded') !== 'true';
+    treeToggle.setAttribute('aria-expanded', String(open));
+    treeBody.hidden = !open;
+  });
   switcher.querySelector('.switch-row')?.addEventListener('keydown', (ev) => {
     const e = ev as KeyboardEvent;
     const target = e.target instanceof HTMLButtonElement ? e.target : null;
@@ -1077,7 +1276,9 @@ export async function startViewer(): Promise<void> {
   if (restored.to) pathTo.value = restored.to;
   drawings.show('map');
   await drawings.ensure('map');
-  await setView(restored.view);
+  loaded = true;
+  // A phone opens on its own first view unless the address names something; then the address wins.
+  await setView(start !== 'map' ? start : restored.view, { landing: start !== 'map' });
   updateFreeArea();
   if (camera) camera.fit();
   select(restored.node, { announce: false });

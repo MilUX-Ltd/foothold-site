@@ -13,9 +13,12 @@
       to paper; in the exploring state the headline goes, the view switcher
       sits top left, the list below it, and the controls and panels lie over
       the drawing on the right.
-   3. With script, at phone width: the headline first, the switcher as a row
-      that scrolls inside itself, the view, then the controls, the panels and
-      the list as ordinary sections.
+   3. With script, at phone width: the headline first, the switcher wrapped
+      onto two rows, the view, the controls on the drawing's edge, then the
+      business structure and the list, each folded behind its heading. The
+      panels rise as a sheet over the foot of the screen. The whole map is a
+      preview there (a finger scrolls the page) until it is opened full
+      screen, where it fills the window, one finger moves it and two zoom it.
 
    No style attribute is ever written by script: every state is a class. */
 
@@ -312,6 +315,11 @@ svg.gl-tile { flex: none; display: block; overflow: visible; }
 .map-btn-primary { background: var(--forest); border-color: var(--forest); color: var(--white); }
 .map-btn-primary:hover { background: var(--forest-dark); }
 
+/* Phone only: opening the whole map full screen, closing the selected page's sheet,
+   the business structure beneath the map, and labels the page keeps back. */
+.tool-full, .panel-head .sheet-close, .mv-below { display: none; }
+.mv-stage .mv .lb.is-culled { display: none; }
+
 /* Panels */
 .map-stack { display: flex; flex-direction: column; gap: 12px; }
 .panel { display: flex; flex-direction: column; min-height: 0; background: var(--white); border: 1.5px solid var(--ink); box-shadow: var(--shadow-card); }
@@ -552,27 +560,68 @@ svg.gl-tile { flex: none; display: block; overflow: visible; }
   .lead-actions { margin-bottom: 24px; }
   .lead-actions .btn { flex: 1 1 auto; }
   .lead .facts { gap: 14px 22px; }
-  .explorer[data-state='exploring'] .lead { display: none; }
-  /* The switcher is a row that scrolls sideways inside itself, never the page. */
+  /* The headline stays when something is chosen beneath it, so nothing jumps under the finger. */
+  /* The switcher wraps onto a second row, so every view can be seen. */
   .view-switch { margin: 16px 0 0; }
-  .switch-row { width: auto; max-width: none; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 0 var(--gutter) 6px; box-shadow: none; }
-  .switch-row::-webkit-scrollbar { display: none; }
-  .switch-row .switch-btn { box-shadow: 0 4px 0 var(--shadow); }
+  .switch-row { flex-wrap: wrap; width: auto; max-width: none; padding: 0 var(--gutter); box-shadow: none; }
+  .switch-row .switch-btn, .switch-row .switch-btn + .switch-btn { flex: 1 1 auto; min-height: 44px; margin: 0 -1.5px -1.5px 0; }
   .switch-menu { right: var(--gutter); }
   .map-stage { margin-top: 12px; }
   .mv-stage { height: min(88vw, 56vh); height: min(88vw, 56svh); min-height: 280px; border-block: 1.5px solid var(--ink); }
-  .mv-stage .mv { width: 100%; height: 100%; touch-action: none; }
+  /* A preview: one finger scrolls the page past it. */
+  .mv-stage .mv { width: 100%; height: 100%; touch-action: pan-y; }
   .mv-stage .mv .tree-text, .mv-stage .mv .tree-marks, .mv-stage .mv .tree-lines, .mv-stage .mv .bands, .mv-stage .mv .tree-guide, .mv-stage .mv .leader, .mv-stage .mv .tt-head, .mv-stage .mv .layer-title, .mv-stage .mv .layer-rule, .mv-stage .mv .filed-title { display: none; }
-  .mv-below { padding: 18px var(--gutter) 0; }
   /* On a phone the families' names wait for the first zoom, so none is cut at the edge. */
   .mv-stage .mv:not(.z3) .lb-grp { display: none; }
-  .mv-narrow { width: 100%; max-width: 420px; height: auto; }
   .view-pane[data-src] { padding: 6px var(--gutter) 8px; container-type: inline-size; }
   .view-note { margin: 0 var(--gutter) 12px; }
   .explorer[data-state='exploring'] .map-stage { margin-top: 12px; }
   .pane-network { height: min(80vw, 52vh); height: min(80vw, 52svh); margin: 0; border-width: 1.5px 0; }
-  .map-dock { display: flex; flex-direction: column; gap: 12px; padding: 12px var(--gutter) 0; }
+  .map-canvas { touch-action: pan-y; }
+
+  /* The controls sit on the drawing's foot. */
+  .map-dock { display: flex; flex-direction: column; gap: 12px; padding: 8px var(--gutter) 0; }
   .map-tools { justify-content: flex-start; }
+  .map-btn { min-height: 44px; }
+  .map-btn-square { width: 44px; }
+  .tool-full { display: flex; }
+  #map-full-close { display: none; }
+  .explorer:not([data-view='map']) #map-full-open { display: none; }
+  /* Zooming waits for full screen, where the map can be moved as well. */
+  .explorer[data-view='map']:not(.is-full) .tool-zoom { display: none; }
+
+  /* The panels are a sheet over the foot of the screen: in view wherever the page is scrolled, never more than half of it. */
+  .map-stack { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; max-height: 50vh; max-height: 50dvh; overflow-y: auto; overscroll-behavior: contain; gap: 0; }
+  .map-stack .panel { border-width: 1.5px 0 0; box-shadow: 0 -4px 0 var(--shadow); }
+  .map-stack .panel + .panel { box-shadow: none; }
+  .map-stack .panel-body { overflow-y: visible; }
+  .map-stack #selection-body { max-height: none; }
+  .panel-close { width: 44px; height: 44px; }
+  .panel-head .sheet-close { display: grid; }
+  /* Room at the foot of the page, so the sheet never hides its end. */
+  .explorer:has(.map-stack > .panel:not([hidden])) { padding-bottom: 50vh; padding-bottom: 50dvh; }
+
+  /* The business structure and the list, folded behind their headings. */
+  .mv-below { display: block; margin: 12px var(--gutter) 0; background: var(--white); border: 1.5px solid var(--ink); box-shadow: var(--shadow-card); }
+  .tree-head { margin: 0; padding: 4px 8px 4px 16px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+  .tree-body { padding: 8px 12px 14px; border-top: 1px solid var(--line); }
+  .list-toggle { min-height: 44px; }
+  .mv-narrow { width: 100%; max-width: 420px; height: auto; }
   .node-list { margin: 12px var(--gutter) 32px; }
   .gl-group, .gl-side-business .gl-group { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+
+  /* The whole map full screen. */
+  .map-full-open, .map-full-open body { overflow: hidden; }
+  .explorer.is-full > :not(.map-frame) { display: none; }
+  .explorer.is-full .map-frame { position: fixed; z-index: 40; inset: 0; background: var(--paper); overscroll-behavior: contain; }
+  .explorer.is-full .map-stage, .explorer.is-full .pane-map, .explorer.is-full .vp-map, .explorer.is-full .mv-stage { position: absolute; inset: 0; margin: 0; }
+  .explorer.is-full .mv-stage { height: auto; min-height: 0; border: 0; }
+  .explorer.is-full .mv-stage .mv { touch-action: none; cursor: grab; }
+  .explorer.is-full .view-note { display: none; }
+  .explorer.is-full .map-dock { position: absolute; z-index: 2; top: 0; left: 0; right: 0; padding: 8px; pointer-events: none; }
+  .explorer.is-full .map-dock > * { pointer-events: auto; }
+  .explorer.is-full .map-tools { gap: 6px; }
+  .explorer.is-full .tool-group { box-shadow: 3px 3px 0 var(--shadow); }
+  .explorer.is-full #map-full-open { display: none; }
+  .explorer.is-full #map-full-close { display: inline-block; }
 }

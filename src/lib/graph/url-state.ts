@@ -41,11 +41,42 @@ function viewParam(view: ViewName, mode: ViewMode): string | null {
   return view;
 }
 
-/** The query string for a state: '' for the default, otherwise starting with '?'. */
-export function stateToQuery(state: MapState): string {
+// ---- the first view on a phone -------------------------------------------------
+// On a phone the explorer opens on "At a glance" rather than the whole map,
+// which is too small to use there until it is opened full screen. An address
+// that names anything (a view, a page, a path or a job) is a link someone
+// shared, and opens what it names, as it would on a wide screen.
+
+/** The view a phone opens on when the address names nothing. */
+export const PHONE_VIEW: ViewName = 'glance';
+const STATE_KEYS = ['view', 'node', 'from', 'to', 'route', 'step'];
+
+/** The view to open on: the phone's own first view when the address names nothing, otherwise the whole map, which the address then overrides. */
+export function startView(search: string, phone: boolean): ViewName {
+  if (!phone) return 'map';
+  let params: URLSearchParams;
+  try {
+    params = new URLSearchParams(search);
+  } catch {
+    return PHONE_VIEW;
+  }
+  return STATE_KEYS.some((key) => params.has(key)) ? 'map' : PHONE_VIEW;
+}
+
+/**
+ * The query string for a state: '' for the default, otherwise starting with '?'.
+ * `start` is the view the explorer opened on (see startView). While that view is
+ * shown with nothing else chosen the address stays bare; once anything is in the
+ * address, the view is named whenever it is not the whole map, so the address
+ * opens the same on any screen. With the whole map as the start, the address is
+ * written as it always was.
+ */
+export function stateToQuery(state: MapState, start: ViewName = 'map'): string {
   const params = new URLSearchParams();
   const view = viewParam(state.view, state.mode);
-  if (view) params.set('view', view);
+  const others = Boolean(state.node || state.from || state.to || state.route);
+  if (view && !(state.view === start && !others)) params.set('view', view);
+  else if (!view && start !== 'map' && !others) params.set('view', 'map');
   if (state.node) params.set('node', state.node);
   if (state.from) params.set('from', state.from);
   if (state.to) params.set('to', state.to);
