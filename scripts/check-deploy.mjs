@@ -5,13 +5,23 @@
 //
 // The pipeline calls it from the deploy jobs, which run only while the
 // DEPLOY_ENABLED repository variable is true.
-// Usage: node scripts/check-deploy.mjs <deployed-url>
+// Usage: node scripts/check-deploy.mjs [--preview] <deployed-url>
+//
+// --preview is for pull request preview addresses only. Cloudflare previews
+// ignore the assets setting not_found_handling: "404-page" and answer a missing
+// path with a bare 404 that carries none of the site's headers
+// (cloudflare/workers-sdk#16534, tracked in cloudflare/developer-platform#118).
+// With --preview a missing page must still answer 404, but its headers are not
+// compared. Production never passes the flag. Remove the flag, here and in the
+// pipeline, once Cloudflare fixes it.
 /* global setTimeout */
 import { readFileSync } from 'node:fs';
 
-const url = process.argv[2];
-if (!url) {
-  console.error('Usage: node scripts/check-deploy.mjs <deployed-url>');
+const args = process.argv.slice(2);
+const preview = args.includes('--preview');
+const url = args.find((a) => !a.startsWith('--'));
+if (!url || args.some((a) => a.startsWith('--') && a !== '--preview')) {
+  console.error('Usage: node scripts/check-deploy.mjs [--preview] <deployed-url>');
   process.exit(2);
 }
 
@@ -63,7 +73,11 @@ compare('home page', response);
 
 const missing = await fetch(new URL('/this-page-does-not-exist/', url), { redirect: 'follow' });
 if (missing.status !== 404) failures.push(`a missing page should answer 404, got ${missing.status}`);
-compare('missing page', missing);
+if (preview) {
+  console.log('Preview: the missing page\'s headers are not compared (cloudflare/workers-sdk#16534).');
+} else {
+  compare('missing page', missing);
+}
 
 if (failures.length) {
   console.error(`Deploy check FAILED for ${url}\n\n${failures.join('\n')}`);
