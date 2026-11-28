@@ -37,9 +37,22 @@ const expected = Object.fromEntries(
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// A newly bound custom domain has no DNS record or certificate for its first
+// minute or two, and fetch throws until it does: retry for up to three minutes.
+const firstFetch = async () => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fetch(url, { redirect: 'follow' });
+    } catch (error) {
+      if (attempt >= 18) throw error;
+      await wait(10000);
+    }
+  }
+};
+
 // A fresh deploy can take a few seconds to reach every Cloudflare location,
 // so retry a 404 for up to a minute before judging the page.
-let response = await fetch(url, { redirect: 'follow' });
+let response = await firstFetch();
 for (let attempt = 1; attempt <= 12 && response.status === 404; attempt++) {
   await wait(5000);
   response = await fetch(url, { redirect: 'follow' });

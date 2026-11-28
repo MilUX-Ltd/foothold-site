@@ -1,14 +1,17 @@
 // Cloudflare Workers static assets (docs/adr/0002): a Worker that serves ./dist
-// and runs no code of its own. No routes, no bindings and no custom domain yet.
-// Deploys run from the pipeline only, and only once deploys are switched on.
+// and runs no code of its own, at the custom domain foothold.milux.co.uk. Cloudflare
+// creates the DNS record and the certificate for a custom domain itself; the
+// milux.co.uk zone's other records, MX included, are not touched. No bindings yet.
+// Deploys run from the pipeline only, and only while deploys are switched on.
 //
 // The connector route (/mcp, docs/adr/0005) comes in a later card, with the Worker
-// code, its rate limit and the custom domain foothold.milux.co.uk.
+// code and its rate limit.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "foothold-site",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
+  "routes": [{ "pattern": "foothold.milux.co.uk", "custom_domain": true }],
   // `wrangler preview` (pull request previews) refuses to run without this block; it can be empty.
   "previews": {},
   "assets": {
