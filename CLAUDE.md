@@ -20,7 +20,7 @@ Current version: **0.1.0** (unreleased). Before changing anything, state the cur
 
 Versions are pinned exactly in `package.json`; change them only by a reviewed pull request.
 
-- Astro 7.4.13, static output, TypeScript 6.0.3. No client-side JavaScript on the skeleton page; a later card that needs some mounts it from a bundled module, because the content security policy forbids inline script.
+- Astro 7.4.13, static output, TypeScript 6.0.3. Client-side JavaScript only as bundled modules, because the content security policy forbids inline script. Today that is the map explorer and the install page's copy button.
 - zod 4.6.7 holds the data contract (`src/lib/map-schema.mjs`), shared by the build step, the page code and the tests.
 - Cloudflare Workers static assets (`wrangler.jsonc`, assets in `./dist`, wrangler 4.165.0). No routes, bindings or custom domain yet.
 - Tests: Vitest 4.1.12 (logic), Playwright 1.65.1 with @axe-core/playwright 4.14.0 (journeys and accessibility), ESLint 10.15.0.
