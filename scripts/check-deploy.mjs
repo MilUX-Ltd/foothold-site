@@ -1,10 +1,10 @@
 // Post-deploy check: the deployed page returns 200, shows the Foothold marker,
-// and carries every security header exactly as public/_headers sets it. A
-// missing page must answer 404 with the same headers.
+// loads script only from the site itself, and carries every security header
+// exactly as public/_headers sets it. A missing page must answer 404 with the
+// same headers.
 //
-// NOT WIRED TO RUN YET. The pipeline calls it only from the deploy jobs, and
-// those are gated behind the DEPLOY_ENABLED repository variable. It is kept
-// here so the first deploy card switches the gate on and changes nothing else.
+// The pipeline calls it from the deploy jobs, which run only while the
+// DEPLOY_ENABLED repository variable is true.
 // Usage: node scripts/check-deploy.mjs <deployed-url>
 /* global setTimeout */
 import { readFileSync } from 'node:fs';
@@ -46,7 +46,13 @@ const failures = [];
 if (response.status !== 200) failures.push(`expected status 200, got ${response.status}`);
 const body = await response.text();
 if (!body.includes('Foothold')) failures.push('page body is missing the marker "Foothold"');
-if (/<script\b/i.test(body)) failures.push('page body holds a script tag');
+// Script is allowed only as a bundled module served by the site itself (CLAUDE.md):
+// no inline script and no script from another host.
+for (const tag of body.match(/<script\b[^>]*>/gi) ?? []) {
+  const src = /\ssrc="([^"]*)"/i.exec(tag)?.[1];
+  if (!src) failures.push(`page body holds an inline script: ${tag}`);
+  else if (!src.startsWith('/') || src.startsWith('//')) failures.push(`page body loads a script from another host: ${tag}`);
+}
 const compare = (label, res) => {
   for (const [name, value] of Object.entries(expected)) {
     const actual = res.headers.get(name);
