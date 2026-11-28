@@ -114,15 +114,16 @@ const mapLines = ['parent', 'customer', 'operator', 'service', 'reads', 'writes'
     </div>
   </div>
 
+  {/* The drawing and its controls. On a phone this opens full screen (the viewer
+      makes it a dialog then), with the controls on its edge and the panels as a
+      sheet over its foot. */}
+  <div class="map-frame" id="map-frame">
   <div class="map-stage" id="map-views" data-lit="">
     <p class="view-note" id="view-note" hidden>This page is not in this view. <a href="?view=map" id="view-note-link">See it on the whole map.</a></p>
     <div class="view-pane pane-map" data-view-pane="map">
       <div class="vp-inner vp-map">
         <div class="mv-stage" id="mv-stage">
           <SceneNode node={wholeMap} />
-        </div>
-        <div class="mv-below">
-          <SceneNode node={narrowTree} />
         </div>
       </div>
     </div>
@@ -149,7 +150,12 @@ const mapLines = ['parent', 'customer', 'operator', 'service', 'reads', 'writes'
 
   <div class="map-dock needs-script">
     <div class="map-tools" role="group" aria-label="Map controls">
-      <div class="tool-group" data-views="map network">
+      {/* Phone only: the whole map full screen, opened from its edge and closed from inside. */}
+      <div class="tool-group tool-full">
+        <button type="button" class="map-btn" id="map-full-open">Open full screen</button>
+        <button type="button" class="map-btn" id="map-full-close">Close</button>
+      </div>
+      <div class="tool-group tool-zoom" data-views="map network">
         <button type="button" class="map-btn map-btn-square" id="map-zoom-in" aria-label="Zoom in"><span aria-hidden="true">+</span></button>
         <button type="button" class="map-btn map-btn-square" id="map-zoom-out" aria-label="Zoom out"><span aria-hidden="true">−</span></button>
         <button type="button" class="map-btn" id="map-reset">Reset view</button>
@@ -204,6 +210,7 @@ const mapLines = ['parent', 'customer', 'operator', 'service', 'reads', 'writes'
       <section class="panel" id="selection" aria-labelledby="selection-heading" hidden>
         <div class="panel-head">
           <h2 id="selection-heading">Selected page</h2>
+          <button type="button" class="panel-close sheet-close" id="selection-close" aria-label="Close Selected page"><span aria-hidden="true">×</span></button>
         </div>
         <div class="panel-body" id="selection-body">
           <p class="map-empty">Nothing is selected. Choose a page on the map or in the list.</p>
@@ -405,6 +412,16 @@ const mapLines = ['parent', 'customer', 'operator', 'service', 'reads', 'writes'
       </section>
     </div>
   </div>
+  <p id="map-status" class="vh" role="status" aria-live="polite"></p>
+  </div>
+
+  {/* Phone only: the business structure beneath the whole map, folded until asked for. */}
+  <section class="mv-below" data-views="map" aria-labelledby="tree-heading">
+    <h2 class="tree-head" id="tree-heading"><button type="button" class="list-toggle" id="tree-toggle" aria-expanded="false" aria-controls="tree-body">Your business structure</button></h2>
+    <div class="tree-body" id="tree-body" hidden>
+      <SceneNode node={narrowTree} />
+    </div>
+  </section>
 
   <section class="panel node-list" id="node-list" aria-labelledby="list-heading">
     <div class="panel-head">
@@ -431,7 +448,6 @@ const mapLines = ['parent', 'customer', 'operator', 'service', 'reads', 'writes'
     </div>
   </section>
 
-  <p id="map-status" class="vh" role="status" aria-live="polite"></p>
 </div>
 
 <script>

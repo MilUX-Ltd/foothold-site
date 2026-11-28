@@ -48,6 +48,10 @@ export class MapCamera {
   wheelOnly = false;
   /** Fit to the wheel alone, as the landing view does: the business structure joins on exploring. */
   leading = false;
+  /** Room kept for labels beside the wheel when fitting, in screen pixels; null for the usual. Full screen on a phone keeps none, as the page then keeps the labels on screen itself. */
+  labelRoom: number | null = null;
+  /** Called after every applied view, so the page can follow the camera (the labels a phone shows). */
+  onApply: (() => void) | null = null;
   private readonly all: Box;
   private readonly wheel: Box;
 
@@ -63,6 +67,11 @@ export class MapCamera {
 
   get scale(): number {
     return this.view.s;
+  }
+
+  /** The part of the drawing nothing covers, in the drawing's own pixels. */
+  get freeArea(): Rect {
+    return { ...this.free };
   }
 
   /** The drawing's size on screen. */
@@ -88,7 +97,7 @@ export class MapCamera {
 
   fit(options: { animate?: boolean } = {}): void {
     this.moved = false;
-    this.moveTo(this.fitted(this.box(), 16, this.wheelOnly ? 40 : 92), options.animate ?? false);
+    this.moveTo(this.fitted(this.box(), 16, this.labelRoom ?? (this.wheelOnly ? 40 : 92)), options.animate ?? false);
   }
 
   private box(): Box {
@@ -205,6 +214,12 @@ export class MapCamera {
     this.svg.dataset.nodeBounds = b(this.box());
     this.svg.dataset.scale = s.toFixed(3);
     if (!quiet) this.svg.dataset.frames = String(++this.frames);
+    this.onApply?.();
+  }
+
+  /** A map point, as a point on the drawing in its own pixels. */
+  toScreen(x: number, y: number): { x: number; y: number } {
+    return { x: x * this.view.s + this.view.ox, y: y * this.view.s + this.view.oy };
   }
 
   /** A point on the drawing, in its own pixels, as a map point. */

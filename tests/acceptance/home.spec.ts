@@ -134,9 +134,11 @@ test.describe('the home page', () => {
       return Boolean(h1.compareDocumentPosition(canvas) & Node.DOCUMENT_POSITION_FOLLOWING);
     });
     expect(before).toBe(true);
+    // A phone opens on "At a glance", so the drawing is not shown first:
+    // the heading must sit above whichever view is showing.
     const h1 = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
-    const canvas = (await page.locator('#map-drawing').boundingBox())!;
-    expect(h1.y + h1.height).toBeLessThanOrEqual(canvas.y);
+    const views = (await page.locator('#map-views').boundingBox())!;
+    expect(h1.y + h1.height).toBeLessThanOrEqual(views.y);
   });
 
   test('11. no automated accessibility violations on / landing and exploring, and on /map/ with each panel open', async ({ page }) => {

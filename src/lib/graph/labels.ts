@@ -84,3 +84,64 @@ export function placeLabels(requests: readonly LabelRequest[], options: PlaceOpt
   }
   return placed;
 }
+
+// ---- a small screen ------------------------------------------------------------
+// The whole map's labels are placed when the site is built, for each step of
+// its zoom (view-whole-map.ts), and never overlap one another there. Two things
+// can still go wrong on a phone: a label near the edge runs off the screen, and
+// choosing a busy page shows the names of all its neighbours whatever their
+// step. The page measures the labels it is about to show and keeps only those
+// this says it may, by the same rule as placeLabels above: most important
+// first, inside the bounds, clear of what is already kept and of anything to
+// avoid. Zooming in spreads the marks, so more labels pass.
+
+export interface CullItem {
+  id: string;
+  /** The label's box on screen. */
+  box: Box;
+  /** Higher is kept first; ties go to the id that sorts first. */
+  priority: number;
+}
+
+export interface CullOptions {
+  /** The part of the screen a label must stay inside. */
+  bounds: Box;
+  /** Boxes no label may cover, such as the controls lying over the map. */
+  avoid?: readonly Box[];
+  /** The most labels to keep. */
+  max?: number;
+}
+
+/** The ids of the labels to show, in the order they were kept. */
+export function cullLabels(items: readonly CullItem[], options: CullOptions): Set<string> {
+  const order = [...items].sort((a, b) => b.priority - a.priority || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const avoid = options.avoid ?? [];
+  const max = options.max ?? Infinity;
+  const kept: CullItem[] = [];
+  for (const item of order) {
+    if (kept.length >= max) break;
+    if (!inside(item.box, options.bounds)) continue;
+    if (avoid.some((o) => overlaps(item.box, o))) continue;
+    if (kept.some((k) => overlaps(item.box, k.box))) continue;
+    kept.push(item);
+  }
+  return new Set(kept.map((k) => k.id));
+}
+
+/** How far from a mark a tap still means it, in screen points: a target a finger's width across. */
+export const TAP_RADIUS = 22;
+
+/** The id of the point nearest to a tap, if one is within reach. Ties go to the id that sorts first. */
+export function nearestWithin(points: readonly { id: string; x: number; y: number }[], x: number, y: number, radius = TAP_RADIUS): string | null {
+  let best: string | null = null;
+  let bestD = Infinity;
+  for (const p of points) {
+    const d = Math.hypot(p.x - x, p.y - y);
+    if (d > radius) continue;
+    if (d < bestD || (d === bestD && best !== null && p.id < best)) {
+      best = p.id;
+      bestD = d;
+    }
+  }
+  return best;
+}
