@@ -84,7 +84,7 @@ The map page builds its list, legend and path choices from the checked file at b
 
 When the file names a release, `scripts/fetch-data.mjs` fetches `SHA256SUMS.txt` from the same release (the same tag, beside the zip) and compares the line naming the zip with `sha256`. If they differ, if the list does not name the zip, or if it cannot be fetched, the build stops. The comparison is a pure function (`compareChecksum`); the fetch is a thin wrapper (`scripts/release-check.mjs`). The checked copy goes to `.foothold/release.json`, which the pages read. The page shows the version, size and checksum from the committed file, never from the fetched list.
 
-With `FOOTHOLD_RELEASE_SOURCE=fixture` the build reads `tests/fixtures/release.json` and compares it with `tests/fixtures/release-SHA256SUMS.txt`, touching no network. `FOOTHOLD_DATA_SOURCE=fixture` governs only the map file: a fixture build of the committed state still checks a real release against its published checksum.
+With `FOOTHOLD_RELEASE_SOURCE=fixture` the build reads `tests/fixtures/release.json` and compares it with `tests/fixtures/release-SHA256SUMS.txt`, touching no network. With `FOOTHOLD_RELEASE_SOURCE=none` it builds as if there were no release yet, whatever the committed file says, also with no network; the browser tests' first build uses this. `FOOTHOLD_DATA_SOURCE=fixture` governs only the map file: a fixture build of the committed state still checks a real release against its published checksum.
 
 ### What the site shows
 

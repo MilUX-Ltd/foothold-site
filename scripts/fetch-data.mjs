@@ -12,6 +12,8 @@
 // FOOTHOLD_DATA_SOURCE=fixture   read tests/fixtures/foothold-map.json instead; no network
 // FOOTHOLD_RELEASE_SOURCE=fixture   read tests/fixtures/release.json, and compare it with
 //                     tests/fixtures/release-SHA256SUMS.txt; no network
+// FOOTHOLD_RELEASE_SOURCE=none   build as if there were no release yet, whatever
+//                     data/release.json says; no network. For the browser tests.
 //
 // A malformed or refused file, or a published checksum that differs from the
 // committed one, stops the build with a non-zero exit, so a bad file or a
@@ -73,10 +75,11 @@ console.log(`Foothold data ok: ${map.nodes.length} nodes, ${map.edges.length} ed
 
 // The release.
 const releaseFixture = process.env.FOOTHOLD_RELEASE_SOURCE === 'fixture';
-const releaseLabel = releaseFixture ? 'tests/fixtures/release.json' : 'data/release.json';
+const releaseNone = process.env.FOOTHOLD_RELEASE_SOURCE === 'none';
+const releaseLabel = releaseNone ? 'FOOTHOLD_RELEASE_SOURCE=none' : releaseFixture ? 'tests/fixtures/release.json' : 'data/release.json';
 let rawRelease;
 try {
-  rawRelease = JSON.parse(readFileSync(releaseFixture ? RELEASE_FIXTURE : RELEASE_FILE, 'utf8'));
+  rawRelease = releaseNone ? { status: 'none' } : JSON.parse(readFileSync(releaseFixture ? RELEASE_FIXTURE : RELEASE_FILE, 'utf8'));
 } catch {
   fail(`${releaseLabel} could not be read as JSON`);
 }

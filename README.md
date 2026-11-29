@@ -54,9 +54,10 @@ The install page offers the pack release named in `data/release.json`, a file co
 | Setting | Meaning |
 |---|---|
 | `FOOTHOLD_RELEASE_SOURCE=fixture` | Read `tests/fixtures/release.json` and compare it with `tests/fixtures/release-SHA256SUMS.txt`. No network. The browser tests' second build uses this. |
+| `FOOTHOLD_RELEASE_SOURCE=none` | Build as if there were no release yet, whatever `data/release.json` says. No network. The browser tests' first build uses this. |
 | `FOOTHOLD_OUT_DIR=dist-release` | Build into, and preview from, `dist-release/` instead of `dist/`. Only the browser tests' second build uses this. |
 
-`npm run test:e2e` starts two preview servers: the committed state on port 4341 and the fixture release on port 4342.
+`npm run test:e2e` starts two preview servers: the "no release yet" state on port 4341 and the fixture release on port 4342.
 
 ## Contributing
 

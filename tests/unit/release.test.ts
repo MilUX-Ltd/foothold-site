@@ -24,8 +24,12 @@ describe('1. the release file is read and checked', () => {
     expect(result).toEqual({ ok: true, release: { status: 'none' } });
   });
 
-  it('accepts the committed file, which says there is no release yet', () => {
-    expect(validateRelease(committed())).toEqual({ ok: true, release: { status: 'none' } });
+  it('accepts the committed file, whether it names a release or says there is none yet', () => {
+    const result = validateRelease(committed());
+    expect(result.ok).toBe(true);
+    if (result.ok && result.release.status === 'released') {
+      expect(result.release.zip).toBe(`https://github.com/MilUX-Ltd/foothold/releases/download/v${result.release.version}/foothold-${result.release.version}.zip`);
+    }
   });
 
   it('accepts a release with a version, an address on the pack\'s release downloads and a 64-character checksum', () => {

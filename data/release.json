@@ -1,3 +1,7 @@
 {
-  "status": "none"
+  "status": "released",
+  "version": "2.5.0",
+  "zip": "https://github.com/MilUX-Ltd/foothold/releases/download/v2.5.0/foothold-2.5.0.zip",
+  "sha256": "74b447513ab7134e194e3b6760fc7f444719c6b3a9dda9ee20171bc7ea7fbca7",
+  "size_bytes": 2807787
 }
