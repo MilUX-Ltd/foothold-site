@@ -5,6 +5,7 @@ All notable changes to the Foothold site. Versions follow semantic versioning.
 ## [Unreleased]
 
 ### Added
+- A preview image for links shared on LinkedIn, Slack and elsewhere: `public/og-image.png` (1200 x 627), with Open Graph and Twitter card tags on every page giving the page's own title, description and address.
 - The visit counter is on: the site token is set, so foothold.milux.co.uk counts visits with Cloudflare Web Analytics and the footer says so.
 - Visits can be counted with Cloudflare Web Analytics, which sets no cookie (`docs/adr/0009-visit-counts.md`). The counter loads on foothold.milux.co.uk only and is off until the site token is set in `src/lib/analytics.ts`. The content security policy allows its two hosts. With a token the footer adds "This site sets no cookies. Visits are counted with Cloudflare Web Analytics, which uses no cookies."
 - The install page, `/install/`: "Make it yours", with two routes to the same tagged release (a button to the zip, with its size and SHA-256 beside it, and a prompt for an AI tool that names the same zip and checksum, with a copy button that says "Copied" and announces it), what you need, your first evening in four steps, what you will have, how to check the download and which tools MilUX uses. No form, field or account. Without script the prompt is plain text to select and the copy button is not offered. The wording is a proposal awaiting approval; the help link and the fuller-option sentence are held for the maintainer and left out.
