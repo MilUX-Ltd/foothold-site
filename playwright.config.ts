@@ -23,7 +23,7 @@ export default defineConfig({
   webServer: [
     {
       // --ignore-lock keeps the preview server in the foreground under coding agents.
-      command: 'FOOTHOLD_DATA_SOURCE=fixture npm run build && npm run preview -- --host 127.0.0.1 --port 4341 --ignore-lock',
+      command: 'FOOTHOLD_DATA_SOURCE=fixture FOOTHOLD_RELEASE_SOURCE=none npm run build && npm run preview -- --host 127.0.0.1 --port 4341 --ignore-lock',
       url: 'http://127.0.0.1:4341',
       ...common,
     },
