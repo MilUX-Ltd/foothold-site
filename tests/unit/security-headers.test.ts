@@ -34,13 +34,13 @@ describe('security headers baseline', () => {
     expect(line, `${name} missing`).toBeDefined();
     expect(line).toContain(fragment);
   });
-  it('names no host at all, so nothing third-party can load', () => {
-    expect(csp).not.toMatch(/https?:/);
+  it('names only the visit counter\'s two hosts, so nothing else third-party can load', () => {
+    expect(csp.match(/https?:\/\/[^\s;]+/g)).toEqual(['https://static.cloudflareinsights.com', 'https://cloudflareinsights.com']);
     expect(csp).not.toContain('*');
   });
-  it('allows script and data requests from this site only', () => {
-    expect(directives['script-src']).toEqual(["'self'"]);
-    expect(directives['connect-src']).toEqual(["'self'"]);
+  it('allows script and data requests from this site and the visit counter only', () => {
+    expect(directives['script-src']).toEqual(["'self'", 'https://static.cloudflareinsights.com']);
+    expect(directives['connect-src']).toEqual(["'self'", 'https://cloudflareinsights.com']);
   });
   it('allows nothing else the map does not need', () => {
     expect(directives['worker-src']).toBeUndefined();
