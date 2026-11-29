@@ -77,11 +77,11 @@ test.describe('the install page, with a release (fixture)', () => {
 
   test('3. has one level-one heading, both routes, and no form or input other than the copy button', async ({ page }) => {
     await page.goto('/install/');
-    await expect(page).toHaveTitle('Foothold: install');
+    await expect(page).toHaveTitle('Install: Foothold');
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Make it yours.');
     await expect(main(page).getByRole('heading', { name: 'Download the zip', exact: true })).toBeVisible();
-    await expect(main(page).getByRole('heading', { name: 'Or ask your AI tool to fetch it', exact: true })).toBeVisible();
+    await expect(main(page).getByRole('heading', { name: 'Or ask your AI assistant to fetch it', exact: true })).toBeVisible();
     await expect(page.locator('form')).toHaveCount(0);
     await expect(page.locator('input, textarea, select, [contenteditable]')).toHaveCount(0);
     await expect(page.getByRole('button')).toHaveCount(1);

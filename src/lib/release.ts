@@ -30,7 +30,7 @@ export function hasRelease(release: Release): release is PackRelease {
   return release.status === 'released';
 }
 
-/** The prompt a visitor pastes into their AI tool (wording proposal, section 5). */
+/** The prompt a visitor pastes into their AI assistant (wording proposal, section 5). */
 export function installPrompt(release: PackRelease): string {
   return `Download ${release.zip}. Check that its SHA-256 checksum is ${release.sha256}. If it is not, stop and tell me. If it is, unzip it and read Start Here.md inside.`;
 }
