@@ -18,6 +18,7 @@ All notable changes to the Foothold site. Versions follow semantic versioning.
 - Tests: unit tests for each layout, the address and the drawings' allow-list; browser tests for the switcher by mouse and keyboard, selection across views, the "not in this view" line, a job across views, restoring each view from the address, the page without script, pointing, phone width, accessibility in every view, reduced motion, the script budget and the switching time at the real data size.
 
 ### Changed
+- `data/release.json` now names Foothold 2.7.0, the pack's third release, with its zip address, SHA-256 and size.
 - `data/release.json` now names Foothold 2.6.0, the pack's second release, with its zip address, SHA-256 and size.
 - `data/release.json` names the pack's first release, Foothold 2.5.0, with its zip address, SHA-256 and size. The install page now offers the download and the prompt, the top bar shows "Install" and the home page's second button is "Get Foothold". The build fetches the checksum list the release publishes and stops if it differs.
 - `FOOTHOLD_RELEASE_SOURCE=none` builds as if there were no release yet, so the browser tests still cover that state now that the committed file names a release. The first test server uses it.
