@@ -38,7 +38,7 @@ Versions are pinned exactly in `package.json`; change them only by a reviewed pu
 
 ## Security floor (non-negotiable)
 
-- Security headers from `public/_headers` on every page, asserted in unit tests and after every deploy. No inline scripts or styles; no `unsafe-inline` or `unsafe-eval`; no third-party host.
+- Security headers from `public/_headers` on every page, asserted in unit tests and after every deploy. No inline scripts or styles; no `unsafe-inline` or `unsafe-eval`. The only third-party host is Cloudflare Web Analytics, a count of visits that sets no cookie, loaded on the live address only (`docs/adr/0009-visit-counts.md`).
 - No cookies, no accounts, no forms, no stored visitor data.
 - Data is checked by the schema before it reaches a page, and fails closed: a bad file stops the build. Never render data as HTML (no `set:html` on pack text).
 - No named individuals anywhere on the site. Organisations only. The schema refuses contact nodes and fields that can name a person.

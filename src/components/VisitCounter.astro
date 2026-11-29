@@ -1,0 +1,12 @@
+---
+// The visit counter (record 0009): the counter's config in a meta tag, and
+// the bundled loader that adds Cloudflare's script on the live address only.
+// Renders nothing until a site token is set (src/lib/analytics.ts).
+import { beaconConfig } from '../lib/analytics';
+const beacon = beaconConfig();
+---
+{beacon && <meta name="cf-beacon" content={beacon} />}
+<script>
+  import { startCounter } from '../scripts/analytics/counter';
+  startCounter();
+</script>

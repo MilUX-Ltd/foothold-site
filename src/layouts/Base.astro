@@ -2,6 +2,7 @@
 import '../styles/base.css';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import VisitCounter from '../components/VisitCounter.astro';
 interface Props {
   title: string;
   description: string;
@@ -11,8 +12,10 @@ interface Props {
   wide?: boolean;
   /** Whether the page opens with the map filling the window under the top bar, edge to edge. */
   stage?: boolean;
+  /** Whether visits to the page are counted (not the 404 page, which runs no script). */
+  counted?: boolean;
 }
-const { title, description, canonical = true, wide = false, stage = false } = Astro.props;
+const { title, description, canonical = true, wide = false, stage = false, counted = true } = Astro.props;
 // Canonical addresses are on foothold.milux.co.uk and end in a slash, as served.
 const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const canonicalUrl = new URL(path, 'https://foothold.milux.co.uk').toString();
@@ -38,5 +41,6 @@ const canonicalUrl = new URL(path, 'https://foothold.milux.co.uk').toString();
       <slot />
     </main>
     <SiteFooter />
+    {counted && <VisitCounter />}
   </body>
 </html>

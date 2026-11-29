@@ -37,6 +37,8 @@ A static, read-only website that draws a public pack of notes and AI skills as a
 - The schema cannot tell whether a free-text field, such as a skill's one-line description, contains a name. The pack's build and review hold that line, and this site never renders such text as markup.
 - Hosting is a third party. The site is plain static files and would serve from any static host.
 
+- Visits are counted with Cloudflare Web Analytics (record 0009). It is the one third-party script and the one request to another host; it loads on the live address only and sets no cookie. The policy names its two hosts and no other. If that script were changed at its source it would run on every page, which is the risk accepted for the count.
+
 ## Review
 
 Revisit this model when a card adds script beyond the map viewer, a server route, a third-party host, analytics, or any input from a visitor. The address the map page reads (selected node, path ends, view mode) is the only visitor input so far, and it never leaves the browser.
