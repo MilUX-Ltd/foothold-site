@@ -1,11 +1,18 @@
 ---
-// The footer on every page: how the site was built, the way to the pack,
-// and, once visits are counted, a line saying so.
+// The footer on every page: who made the site and how, the other resources
+// from MilUX, the way to the pack, and, once visits are counted, a line
+// saying so.
 import { beaconConfig } from '../lib/analytics';
 const counted = beaconConfig() !== null;
+const family = [
+  ['https://tally.milux.co.uk/', 'Tally'],
+  ['https://alexandria.milux.co.uk/', 'Alexandria'],
+  ['https://www.synoia.app/', 'synoia'],
+];
 ---
 <footer class="site-footer">
-  <p class="footer-built">This was built with AI.</p>
+  <p class="footer-built">Built by <a href="https://milux.co.uk">MilUX</a>, founded by <a href="https://milux.co.uk/about/">Matt Odell</a>. This was built with AI.</p>
+  <p class="footer-family">Also from MilUX: {family.map(([href, name], i) => <>{i > 0 && (i === family.length - 1 ? ' and ' : ', ')}<a href={href}>{name}</a></>)}.</p>
   <ul class="footer-links">
     <li><a href="https://github.com/MilUX-Ltd/foothold">Foothold pack on GitHub</a></li>
   </ul>

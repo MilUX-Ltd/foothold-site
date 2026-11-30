@@ -133,7 +133,7 @@ export function jobsLayout(graph: Graph, routes: readonly RouteInput[]): JobsLay
     const first = y;
     for (const s of view.steps) {
       const sy = y + 16;
-      addText(`Step ${s.number}`.toUpperCase(), SX + 20, sy - 9, JOBS_STYLE.stepNo);
+      addText(`Step ${s.number}`, SX + 20, sy - 9, JOBS_STYLE.stepNo);
       const end = addText(s.skill, SX + 20, sy + 12, JOBS_STYLE.skill);
       steps.push({ route: view.id, number: s.number, skillId: s.skillId, skill: s.skill, does: s.does, x: SX, y: r1(sy), portX: r1(end + 8), portY: r1(sy + 7) });
       y += STEP_PITCH;
@@ -214,10 +214,10 @@ export function jobsLayout(graph: Graph, routes: readonly RouteInput[]): JobsLay
   }
 
   const headingY = 26;
-  addText('The job'.toUpperCase(), 0, headingY, JOBS_STYLE.heading);
-  addText('The skill for each step'.toUpperCase(), SX - 10, headingY, JOBS_STYLE.heading);
-  addText('Folders it reads and writes'.toUpperCase(), FX - 8, headingY, JOBS_STYLE.heading);
-  addText('What the pack has already put there'.toUpperCase(), DX, headingY, JOBS_STYLE.heading);
+  addText('The job', 0, headingY, JOBS_STYLE.heading);
+  addText('The skill for each step', SX - 10, headingY, JOBS_STYLE.heading);
+  addText('Folders it reads and writes', FX - 8, headingY, JOBS_STYLE.heading);
+  addText('What the pack has already put there', DX, headingY, JOBS_STYLE.heading);
   const width = r1(Math.max(DX + 330, ...texts.map((t) => t.box[2] + 10)));
   const height = r1(Math.max(stepsEnd, ...folders.map((f) => f.y + 20), ...jobs.map((j) => j.y + j.height + 10)) + 16);
   return { width, height, jobs, steps, folders, links, joins, columns: { job: 0, skill: SX, folder: FX, count: DX }, headingY, texts };

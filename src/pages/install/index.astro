@@ -30,7 +30,7 @@ const steps = [
         <div class="card-head"><h2 id="route-zip">Download the zip</h2></div>
         <div class="card-pad install-route-body">
           <p>Unzip it somewhere your AI tool can read and write files, then give your AI tool the Start Here file inside.</p>
-          <p class="install-meta" id="install-zip-note">{releaseSize(release)} · SHA-256 <code>{release.sha256}</code></p>
+          <p class="install-meta" id="install-zip-note">{releaseSize(release)}, SHA-256 <code>{release.sha256}</code></p>
           <p class="install-action"><a class="btn btn-primary install-download" href={release.zip}>Download Foothold {release.version}</a></p>
         </div>
       </section>
@@ -75,5 +75,9 @@ const steps = [
     )}
   </div>
 
-  <p class="install-uses">MilUX runs Foothold with Claude, and with OpenWork on locally hosted models.</p>
+  <div class="install-uses">
+    <p>Foothold is made by MilUX, a small design and delivery consultancy for defence and security.</p>
+    <p>Tally helps you find companies. Foothold helps you understand the sector and run your company in it. Alexandria helps you do the work.</p>
+    <p>MilUX runs Foothold with Claude, and with OpenWork on locally hosted models.</p>
+  </div>
 </Base>
