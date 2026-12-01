@@ -5,6 +5,7 @@ All notable changes to the Foothold site. Versions follow semantic versioning.
 ## [Unreleased]
 
 ### Added
+- A preview image for links shared on LinkedIn, Slack and elsewhere: `public/og-image.png` (1200 x 627), with Open Graph and Twitter card tags on every page giving the page's own title, description and address.
 - Wording brought into line with Tally, the reference for the MilUX resources: "AI assistant" where the pages said "AI tool", "no account" where they said "no sign-up", and browser titles as the page name, a colon and "Foothold".
 - A new About page (`/about/`), in the top bar: how Foothold fits with Tally, Alexandria and synoia, with a link to the page on milux.co.uk that explains the four, and how this site was built.
 - Footer: "Built by MilUX using AI-assisted engineering. How Foothold is built." replaces "This was built with AI.", with a new row, "Also from MilUX: Tally · Alexandria · synoia".
