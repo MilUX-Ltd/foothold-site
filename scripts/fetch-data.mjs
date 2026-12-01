@@ -21,6 +21,7 @@
 // Usage: node scripts/fetch-data.mjs
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { validateMap } from '../src/lib/map-schema.mjs';
+import { fillPlaceholders } from '../src/lib/map-placeholders.mjs';
 import { compareChecksum, validateRelease } from '../src/lib/release-schema.mjs';
 import { verifyPublished } from './release-check.mjs';
 
@@ -58,7 +59,7 @@ async function readSource() {
 const { label, text } = await readSource();
 let raw;
 try {
-  raw = JSON.parse(text);
+  raw = fillPlaceholders(JSON.parse(text));
 } catch {
   fail(`${label} is not valid JSON`);
 }
