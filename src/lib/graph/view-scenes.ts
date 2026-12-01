@@ -25,6 +25,9 @@ import { pagesLabel, type TreeLayout } from './view-tree';
 import { wholeMapLayout } from './view-whole-map';
 import { cls, h, type SceneEl } from './view-scene';
 
+/** The first letter in capitals, as a label at the start of a line reads. */
+const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 const kindClass = (kind: string) => `k-${kind.replace(/[^a-z0-9-]/gi, '-').toLowerCase()}`;
 const n1 = (v: number) => Math.round(v * 10) / 10;
 
@@ -60,7 +63,7 @@ function treeDrawing(graph: Graph, tree: TreeLayout, at: { x: number; y: number 
   const out: SceneEl[] = [];
   // Headings: the tree's own over the folders, the rest over the jobs and skills.
   const side: SceneEl[] = [];
-  for (const hd of tree.headings) (hd.x < tree.rail ? out : side).push(h('text', { class: 'tt-head', x: T(hd.x, 0).x, y: T(0, hd.y).y }, hd.text.toUpperCase()));
+  for (const hd of tree.headings) (hd.x < tree.rail ? out : side).push(h('text', { class: 'tt-head', x: T(hd.x, 0).x, y: T(0, hd.y).y }, hd.text));
   // The tree's guide lines: from each parent's mark down and across to each child's.
   const rows = new Map(tree.rows.map((r) => [r.id, r]));
   const guides: string[] = [];
@@ -222,7 +225,7 @@ export function mapScene(graph: Graph, routes: readonly RouteInput[]): SceneEl {
     h(
       'g',
       { class: 'world' },
-      h('text', { class: 'layer-title di-1', x: n1(W.x - L.wheel.radius - 60), y: 26 }, 'Defence reference'.toUpperCase()),
+      h('text', { class: 'layer-title di-1', x: n1(W.x - L.wheel.radius - 60), y: 26 }, 'Defence reference'),
       h('path', { class: 'layer-rule di-1', d: `M${n1(W.x - L.wheel.radius - 60)},35 h26` }),
       h('g', { class: 'guides di-1' }, L.wheel.guides.map((r) => h('circle', { class: 'guide', cx: W.x, cy: W.y, r }))),
       h('g', { class: 'garcs di-1' }, groupRules),
@@ -230,7 +233,7 @@ export function mapScene(graph: Graph, routes: readonly RouteInput[]): SceneEl {
         'g',
         { class: 'bands di-3' },
         L.bands.map((b) => h('path', { class: 'band', 'data-id': b.folder, d: b.d }, h('title', {}, `${pagesLabel(b.count)} filed in ${b.folder}`))),
-        L.bands.length ? h('text', { class: 'filed-title', x: filedLabelX, y: bandsTop, 'text-anchor': 'end' }, 'Filed in your vault'.toUpperCase()) : null,
+        L.bands.length ? h('text', { class: 'filed-title', x: filedLabelX, y: bandsTop, 'text-anchor': 'end' }, 'Filed in your vault') : null,
       ),
       h(
         'g',
@@ -303,7 +306,7 @@ export function buyersScene(graph: Graph): SceneEl {
       h('text', { class: 'bv-count', x: boxW - 10, y: 4, 'text-anchor': 'end' }, String(r.count)),
     ),
   );
-  const head = (text: string, x: number, anchor: string) => h('text', { class: 'col-head', x, y: L.headingY, 'text-anchor': anchor }, text.toUpperCase());
+  const head = (text: string, x: number, anchor: string) => h('text', { class: 'col-head', x, y: L.headingY, 'text-anchor': anchor }, text);
 
   // The list set at phone width: each programme, then each framework or portal, with the bodies beneath it by relation.
   const listOf = (rows: typeof L.left, heading: string) =>
@@ -326,7 +329,7 @@ export function buyersScene(graph: Graph): SceneEl {
               (['customer', 'operator', 'service'] as Relation[]).flatMap((type) => {
                 const ids = by(type);
                 if (!ids.length) return [];
-                return [h('dt', { class: 'vl-rel' }, swatch(type), RELATION_WORDS[type]), h('dd', {}, h('ul', { class: 'vl-names' }, ids.map((id) => h('li', {}, h('button', { type: 'button', class: 'vl-btn', 'data-id': id }, name(id))))))];
+                return [h('dt', { class: 'vl-rel' }, swatch(type), sentenceCase(RELATION_WORDS[type])), h('dd', {}, h('ul', { class: 'vl-names' }, ids.map((id) => h('li', {}, h('button', { type: 'button', class: 'vl-btn', 'data-id': id }, name(id))))))];
               }),
             ),
           );
@@ -340,7 +343,7 @@ export function buyersScene(graph: Graph): SceneEl {
     h(
       'header',
       { class: 'view-head' },
-      h('p', { class: 'mono kicker' }, 'Defence reference'),
+      h('p', { class: 'mono view-kind' }, 'Defence reference'),
       h('h2', { class: 'view-title' }, 'Who buys, and how you reach them', h('span', { class: 'stop' }, '.')),
       h('p', { class: 'view-sub' }, L.leftOut === 1 ? '1 defence page has none of these connections yet, so it is not drawn here. ' : `${L.leftOut.toLocaleString('en-GB')} defence pages have none of these connections yet, so they are not drawn here. `, h('a', { href: '#node-list', class: 'list-link' }, L.leftOut === 1 ? 'Find it in the list of every page.' : 'Find them in the list of every page.')),
     ),
@@ -348,9 +351,9 @@ export function buyersScene(graph: Graph): SceneEl {
     h(
       'svg',
       { class: 'view-svg bv', xmlns: 'http://www.w3.org/2000/svg', viewBox: `0 0 ${L.width} ${L.height}`, role: 'group', 'aria-label': 'Who buys: programmes on the left, the bodies the work is for or that run it in the middle, frameworks, portals and events on the right.' },
-      head(`Programmes · ${L.left.length}`, L.columns.left, 'end'),
-      head(`Who the work is for, and who runs it · ${L.middle.length}`, (L.columns.middleLeft + L.columns.middleRight) / 2, 'middle'),
-      head(`Frameworks, portals and events · ${L.right.length}`, L.columns.right, 'start'),
+      head(`Programmes (${L.left.length})`, L.columns.left, 'end'),
+      head(`Who the work is for, and who runs it (${L.middle.length})`, (L.columns.middleLeft + L.columns.middleRight) / 2, 'middle'),
+      head(`Frameworks, portals and events (${L.right.length})`, L.columns.right, 'start'),
       h('g', { class: 'lines' }, L.links.map((l) => h('path', { class: cls('ln', `t-${l.type}`), 'data-from': l.from, 'data-to': l.to, d: l.d }))),
       h('g', { class: 'bv-left' }, side(L.left, 'end')),
       h('g', { class: 'bv-middle' }, middle),
@@ -389,7 +392,7 @@ export function jobsScene(graph: Graph, routes: readonly RouteInput[]): SceneEl 
       h('rect', { class: 'hit', x: -14, y: -26, width: n1(s.portX - s.x + 20), height: 46 }),
       h('polygon', { class: 'sh fill', points: diamond(10) }),
       h('circle', { class: 'ring', r: 15 }),
-      h('text', { class: 'step-no', x: 20, y: -9 }, `Step ${s.number}`.toUpperCase()),
+      h('text', { class: 'step-no', x: 20, y: -9 }, `Step ${s.number}`),
       h('text', { class: 'step-skill', x: 20, y: 12 }, s.skill),
       h('circle', { class: 'port-dot', cx: n1(s.portX - s.x), cy: 7, r: 2.6 }),
     ),
@@ -415,7 +418,7 @@ export function jobsScene(graph: Graph, routes: readonly RouteInput[]): SceneEl 
         h('text', { class: 'count-num', x: L.columns.count, y: n1(f.y + 9) }, f.count.toLocaleString('en-GB'), h('tspan', { class: 'count-what', dx: 10, dy: -4 }, f.breakdown)),
       ),
     );
-  const head = (text: string, x: number) => h('text', { class: 'col-head', x, y: L.headingY }, text.toUpperCase());
+  const head = (text: string, x: number) => h('text', { class: 'col-head', x, y: L.headingY }, text);
 
   const list = h(
     'ol',
@@ -446,7 +449,7 @@ export function jobsScene(graph: Graph, routes: readonly RouteInput[]): SceneEl 
                       return h(
                         'li',
                         {},
-                        h('span', { class: 'vl-rel' }, swatch(l.type), l.type === 'writes' ? 'writes to' : l.type),
+                        h('span', { class: 'vl-rel' }, swatch(l.type), l.type === 'writes' ? 'Writes to' : sentenceCase(l.type)),
                         ' ',
                         h('button', { type: 'button', class: 'vl-btn', 'data-id': f.id }, f.label),
                         f.count ? h('span', { class: 'jv-count' }, ` ${pagesLabel(f.count)}: ${f.breakdown}`) : null,
@@ -463,7 +466,7 @@ export function jobsScene(graph: Graph, routes: readonly RouteInput[]): SceneEl 
   return h(
     'div',
     { class: 'vp-inner vp-jobs' },
-    h('header', { class: 'view-head' }, h('p', { class: 'mono kicker' }, 'Your business structure'), h('h2', { class: 'view-title' }, 'How a job runs', h('span', { class: 'stop' }, '.'))),
+    h('header', { class: 'view-head' }, h('p', { class: 'mono view-kind' }, 'Your business structure'), h('h2', { class: 'view-title' }, 'How a job runs', h('span', { class: 'stop' }, '.'))),
     inlineKey([
       { type: 'reads', words: 'reads' },
       { type: 'writes', words: 'writes to' },
@@ -571,7 +574,7 @@ export function glanceScene(graph: Graph): SceneEl {
   return h(
     'div',
     { class: 'vp-inner vp-glance' },
-    h('header', { class: 'view-head' }, h('p', { class: 'mono kicker' }, 'One mark for every page'), h('h2', { class: 'view-title' }, 'Everything in the pack, at a glance', h('span', { class: 'stop' }, '.'))),
+    h('header', { class: 'view-head' }, h('p', { class: 'mono view-kind' }, 'One mark for every page'), h('h2', { class: 'view-title' }, 'Everything in the pack, at a glance', h('span', { class: 'stop' }, '.'))),
     h('ul', { class: 'view-key' }, [2, 1, 0].map((s) => h('li', {}, shadeSwatch(s as Shade), SHADE_WORDS[s]))),
     h('div', { class: 'gl-sides' }, sideBlock('defence', 'Defence reference'), sideBlock('business', 'Your business structure')),
   );

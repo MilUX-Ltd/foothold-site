@@ -189,7 +189,7 @@ export function treeLayout(graph: Graph, routes: readonly RouteInput[], options:
   const headings: { text: string; x: number; y: number }[] = [];
   const heading = (text: string, x: number, at: number) => {
     headings.push({ text, x, y: at });
-    addText(text.toUpperCase(), x, at, TREE_STYLE.heading);
+    addText(text, x, at, TREE_STYLE.heading);
   };
   heading('Your business structure', 0, 8);
   const jobs: TreeJob[] = [];
@@ -211,7 +211,7 @@ export function treeLayout(graph: Graph, routes: readonly RouteInput[], options:
   const groups: TreeSkillGroup[] = [];
   for (const { group, nodes } of skillGroups(graph)) {
     const ordered = [...nodes].sort((a, b) => Number(inRoute.has(b.id)) - Number(inRoute.has(a.id)) || byName(a, b));
-    const label = `${group.label} · ${nodes.length}`;
+    const label = `${group.label} (${nodes.length})`;
     heading(label, SKILLS_X - 8, sy);
     const marks = ordered.map((n, k) => ({
       id: n.id,

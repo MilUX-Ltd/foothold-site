@@ -14,7 +14,7 @@ for (const path of ['/', '/map/', '/install/', '/about/']) {
   test(`the footer on ${path} says who built it and links to the other three resources`, async ({ page }) => {
     await page.goto(path);
     const built = page.locator('footer .footer-built');
-    await expect(built).toHaveText('Built by MilUX using AI-assisted engineering. How Foothold is built.');
+    await expect(built).toHaveText('Built by MilUX, founded by Matt Odell, using AI-assisted engineering. How Foothold is built.');
     await expect(built.getByRole('link', { name: 'MilUX' })).toHaveAttribute('href', 'https://milux.co.uk/');
     await expect(built.getByRole('link', { name: 'How Foothold is built.' })).toHaveAttribute('href', '/about/#built');
     const row = page.locator('footer .footer-family');
@@ -39,7 +39,8 @@ test('About is in the top bar and says how Foothold fits with the other resource
 
 test('the pages use the shared terms', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.kicker').first()).toHaveText('Free to use · public sources · no account');
+  await expect(page.locator('h1 + p')).toHaveText('It is free to use and needs no account.');
+  await expect(page.locator('.kicker')).toHaveCount(0);
   for (const path of ['/', '/install/', '/about/']) {
     await page.goto(path);
     await expect(page.locator('main')).not.toContainText('AI tool');

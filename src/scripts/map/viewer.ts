@@ -27,6 +27,9 @@ import { MapCamera } from './camera';
 import { Drawings } from './drawings';
 import { MapRenderer } from './render';
 
+/** The first letter in capitals, as a label at the start of a line reads. */
+const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 const DATA_URL = '/map/graph.json';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: { className?: string; text?: string } = {}, ...children: Node[]): HTMLElementTagNameMap[K] {
@@ -318,7 +321,7 @@ export async function startViewer(): Promise<void> {
     const heading = el('h3', { className: 'selected-name', text: node.name });
     heading.id = 'selected-name';
     heading.tabIndex = -1;
-    const meta = el('p', { className: 'mono selected-meta', text: `${kindName(node.kind)} · ${layerLabel(node.layer)} · ${c.total} connection${c.total === 1 ? '' : 's'}` });
+    const meta = el('p', { className: 'mono selected-meta', text: `${sentenceCase(kindName(node.kind))}, ${layerLabel(node.layer).toLowerCase()}, ${c.total} connection${c.total === 1 ? '' : 's'}` });
     selectionBody.append(heading, meta);
     const actions = el('div', { className: 'selected-actions' });
     const fromHere = el('button', { className: 'map-btn', text: 'Path from here' });
@@ -353,7 +356,7 @@ export async function startViewer(): Promise<void> {
       block.dataset.direction = direction;
       block.append(el('h4', { text: direction === 'outgoing' ? 'From this page' : 'To this page' }));
       for (const group of groups) {
-        block.append(el('p', { className: 'mono connection-type', text: `${typeLabel(group.type, direction)} (${group.nodes.length})` }));
+        block.append(el('p', { className: 'mono connection-type', text: `${sentenceCase(typeLabel(group.type, direction))} (${group.nodes.length})` }));
         const items = el('ul', { className: 'connection-list' });
         for (const other of group.nodes) {
           const button = el('button', { className: 'link-button', text: other.name });

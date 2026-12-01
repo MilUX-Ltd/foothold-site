@@ -43,6 +43,7 @@
 
 /* What we use: a quiet closing line. */
 .install-uses { margin: 24px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--ink-3); }
+.install-uses p { margin: 0; } .install-uses p + p { margin-top: 6px; }
 
 @media (min-width: 62rem) {
   .install-routes { grid-template-columns: repeat(2, minmax(0, 1fr)); }

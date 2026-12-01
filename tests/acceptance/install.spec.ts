@@ -91,7 +91,7 @@ test.describe('the install page, with a release (fixture)', () => {
   test('4. the download button points at the zip in the release file, and the version and checksum shown are the file\'s', async ({ page }) => {
     await page.goto('/install/');
     await expect(downloadButton(page)).toHaveAttribute('href', release.zip);
-    await expect(page.locator('#install-zip-note')).toHaveText(`1.8 MB · SHA-256 ${release.sha256}`);
+    await expect(page.locator('#install-zip-note')).toHaveText(`1.8 MB, SHA-256 ${release.sha256}`);
   });
 
   test('5. the prompt holds the same address and checksum', async ({ page }) => {

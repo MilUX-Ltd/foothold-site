@@ -82,24 +82,21 @@ input::placeholder { color: #747b73; font-weight: 400; }
   white-space: nowrap;
 }
 
-/* Mono label: data labels, field labels, kickers. */
-.mono { font-family: var(--font-mono); font-weight: 500; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+/* Mono label: data labels and field labels, in sentence case as written. */
+.mono { font-family: var(--font-mono); font-weight: 500; font-size: 12px; letter-spacing: 0.02em; }
 
 /* Top bar (SiteHeader.astro): the mark and name, nothing else yet. */
 .topbar { position: relative; z-index: 6; flex: none; height: var(--bar-height); display: flex; align-items: center; padding: 0 var(--gutter); background: var(--white); border-bottom: 1px solid var(--ink); }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
 .brand b { font-weight: 700; font-size: 21px; letter-spacing: 0.02em; text-transform: uppercase; }
 
-/* Page hero: kicker, headline ending in a signal full stop, one purpose
-   sentence.
+/* Page hero: headline ending in a signal full stop, then a plain sentence or
+   a purpose sentence.
    <header class="page-hero">
-     <p class="mono kicker">Kicker</p>
      <h1>Headline<span class="stop">.</span></h1>
      <p class="lede">One sentence.</p>
    </header> */
 .page-hero { margin: 16px 0 40px; max-width: 60rem; }
-.kicker { color: var(--clay); display: flex; align-items: center; gap: 10px; margin: 0; }
-.kicker::before { content: ''; flex: none; width: 26px; height: 2px; background: var(--signal); }
 .page-hero h1, .display { font-weight: 800; font-size: clamp(40px, 5.3vw, 76px); line-height: 0.96; letter-spacing: -0.04em; margin: 16px 0 18px; color: var(--ink); }
 .stop { color: var(--signal); font-style: normal; }
 .lede { margin: 0 0 24px; font-size: 18px; color: var(--ink-2); max-width: 31em; }

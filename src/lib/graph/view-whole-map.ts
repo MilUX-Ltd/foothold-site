@@ -106,7 +106,7 @@ export function bandWidth(count: number): number {
 
 /** The group label's text: its name and count, as the drawing sets it. */
 export function groupLabelText(label: string, count: number): string {
-  return `${label} · ${count}`.toUpperCase();
+  return `${label} (${count})`;
 }
 
 export function wholeMapLayout(graph: Graph, routes: readonly RouteInput[]): WholeMap {

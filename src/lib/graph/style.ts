@@ -134,5 +134,5 @@ export const LABEL_STYLE = {
 export const LAYER_TITLE_STYLE = {
   font: '500 11px "Roboto Mono", ui-monospace, Menlo, monospace',
   colour: PALETTE.ink2,
-  letterSpacing: '1.1px',
+  letterSpacing: '0.2px',
 } as const;

@@ -120,7 +120,7 @@ export class MapRenderer {
       .map((layer) => {
         const pts = this.points.filter((p) => p.node.layer === layer);
         return {
-          label: layerLabel(layer).toUpperCase(),
+          label: layerLabel(layer),
           minX: Math.min(...pts.map((p) => p.x - p.radius)) - REGION_PAD,
           minY: Math.min(...pts.map((p) => p.y - p.radius)) - REGION_PAD,
           maxX: Math.max(...pts.map((p) => p.x + p.radius)) + REGION_PAD,
@@ -444,7 +444,7 @@ export class MapRenderer {
       ctx.fillStyle = LAYER_TITLE_STYLE.colour;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      // A short accent rule before the title, as the page's kickers have.
+      // A short accent rule before the title.
       ctx.fillStyle = PALETTE.signal;
       ctx.fillRect(a.x + 14, a.y + 17, 18, 2);
       ctx.fillStyle = LAYER_TITLE_STYLE.colour;

@@ -4,7 +4,7 @@ The website for [Foothold](https://github.com/MilUX-Ltd/foothold), a free pack o
 
 The pack describes itself as a map: a defence layer (organisations, programmes, frameworks, portals, events, networks and clusters), a business layer (the pack's folders and skills, with what each skill reads and writes) and routes (jobs that take several skills in order). This site draws that map. This repository holds only the site; the pack stays the single source of truth.
 
-**Status: early build (0.1.0, unreleased).** A home page, the map page (`/map/`) and the install page (`/install/`), built from the real data, with the tests, checks, pipeline and security headers every later change follows. The job routes on the map, the connector and analytics are later cards. Nothing is deployed yet.
+**Status: live at https://foothold.milux.co.uk (version 0.1.0).** A home page, the map page (`/map/`) and the install page (`/install/`), built from the real data, with the tests, checks, pipeline and security headers every later change follows. The job routes on the map, the connector and analytics are later cards.
 
 ## How it is built
 

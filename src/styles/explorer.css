@@ -26,9 +26,8 @@
 
 /* Headline */
 .lead { max-width: 46rem; padding: 40px var(--gutter) 8px; }
-.lead .kicker { flex-wrap: wrap; gap: 4px 10px; }
-.lead .kicker span { white-space: nowrap; }
 .lead .display { margin: 16px 0 18px; font-size: clamp(42px, 4.6vw, 68px); }
+.lead-free { margin: 0 0 14px; font-size: 18px; line-height: 1.5; color: var(--ink-2); }
 .lead-purpose { margin: 0 0 26px; font-size: 18px; line-height: 1.5; color: var(--ink-2); max-width: 31em; }
 .lead-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 30px; }
 .lead .facts { margin: 0; padding-top: 20px; border-top: 1px solid var(--line); gap: 22px 28px; }
@@ -73,7 +72,7 @@
 /* ---- the drawn views: shared ----------------------------------------------------- */
 .vp-inner { position: relative; }
 .view-head { margin: 0 0 14px; }
-.view-head .kicker { margin: 0; }
+.view-kind { margin: 0; color: var(--clay); }
 .view-title { margin: 10px 0 6px; font-size: clamp(28px, 3.2vw, 40px); font-weight: 800; letter-spacing: -0.035em; line-height: 1; color: var(--ink); }
 .view-sub { margin: 0; max-width: 46rem; font-size: 14.5px; color: var(--ink-2); }
 .view-key { display: flex; flex-wrap: wrap; gap: 6px 22px; list-style: none; margin: 0 0 12px; padding: 0; font-size: 13.5px; color: var(--ink-2); }
@@ -148,7 +147,7 @@
 .mv { width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
 .mv text { pointer-events: none; }
 .mv .s { transform: scale(var(--u, 1)); }
-.layer-title, .filed-title, .tt-head { font-family: var(--font-mono); font-weight: 500; font-size: min(max(10.5px, calc(7.6px * var(--u, 1))), calc(12px * var(--u, 1))); letter-spacing: 0.14em; fill: var(--ink-3); }
+.layer-title, .filed-title, .tt-head { font-family: var(--font-mono); font-weight: 500; font-size: min(max(10.5px, calc(7.6px * var(--u, 1))), calc(12px * var(--u, 1))); letter-spacing: 0.02em; fill: var(--ink-3); }
 .filed-title { fill: var(--forest); paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
 .layer-rule { stroke: var(--signal); stroke-width: 2; }
 .guide { fill: none; stroke: #cfcec3; stroke-width: 1px; stroke-dasharray: 1 5; vector-effect: non-scaling-stroke; }
@@ -166,8 +165,8 @@
 .lb text, .lb-arc { paint-order: stroke; stroke: var(--paper); stroke-linejoin: round; }
 .lb-hub text { font-size: 12px; font-weight: 600; fill: var(--ink); stroke-width: 4px; }
 .lb-centre text { font-size: 13.5px; font-weight: 800; }
-.lb-grp text { font-family: var(--font-mono); font-weight: 500; font-size: 10.5px; letter-spacing: 0.12em; fill: var(--ink-2); stroke-width: 4px; }
-.lb-arc { font-family: var(--font-mono); font-weight: 500; font-size: calc(10.5px * var(--u, 1)); letter-spacing: 0.12em; fill: var(--ink-2); stroke-width: calc(4px * var(--u, 1)); }
+.lb-grp text { font-family: var(--font-mono); font-weight: 500; font-size: 10.5px; letter-spacing: 0.02em; fill: var(--ink-2); stroke-width: 4px; }
+.lb-arc { font-family: var(--font-mono); font-weight: 500; font-size: calc(10.5px * var(--u, 1)); letter-spacing: 0.02em; fill: var(--ink-2); stroke-width: calc(4px * var(--u, 1)); }
 /* While pointing, only the names that matter stay. */
 .mv.is-pointing .lb-hub:not(.is-pt, .is-lit) { display: none; }
 .mv .lb-hub.is-pt, .mv .lb-hub.is-lit, .mv .lb-hub.is-sel { display: inline; }
@@ -212,7 +211,7 @@
 .mv.is-dragging { cursor: grabbing; }
 
 /* ---- who buys ----------------------------------------------------------------- */
-.col-head { font-family: var(--font-mono); font-weight: 500; font-size: 10.5px; letter-spacing: 0.14em; fill: var(--ink-3); }
+.col-head { font-family: var(--font-mono); font-weight: 500; font-size: 10.5px; letter-spacing: 0.02em; fill: var(--ink-3); }
 .bv-name { font-size: 13px; fill: var(--ink-2); }
 .bv-row .sh { fill: var(--c); }
 .bv-row.is-sel .bv-name, .bv-row.is-pt .bv-name, .bv-row.r-strong .bv-name { font-weight: 700; fill: var(--ink); }
@@ -231,7 +230,7 @@
 .job-card.is-pt .box, .job-card.r-strong .box { stroke-width: 2.5; }
 .job-card.r-strong .box { stroke: var(--forest); }
 .step .sh { fill: var(--clay); }
-.step-no { font-family: var(--font-mono); font-weight: 500; font-size: 10.5px; letter-spacing: 0.14em; fill: var(--clay); }
+.step-no { font-family: var(--font-mono); font-weight: 500; font-size: 10.5px; letter-spacing: 0.02em; fill: var(--clay); }
 .step-skill { font-size: 15.5px; font-weight: 600; fill: var(--ink); }
 .port-dot { fill: var(--clay); }
 .job-folder .sh { fill: var(--white); stroke: var(--c); stroke-width: 2; }
@@ -255,7 +254,7 @@
 .vl-rels { margin: 4px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .vl-rels dt { margin-top: 6px; }
 .vl-rels dd { margin: 0 0 0 42px; }
-.vl-rel { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.vl-rel { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-weight: 500; font-size: 12px; letter-spacing: 0.02em; color: var(--ink-3); }
 .vl-names li { font-size: 14.5px; }
 .jv-job { padding: 16px 0; border-top: 1.5px solid var(--ink); }
 .jv-name { margin: 0 0 10px; font-size: 21px; }
@@ -272,7 +271,7 @@
 /* ---- at a glance ---------------------------------------------------------------- */
 .gl-sides { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
 .gl-side-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin: 0 0 10px; font-weight: 400; }
-.gl-side-name { flex: 0 0 100%; margin-bottom: 2px; color: var(--ink-3); font-size: 11px; }
+.gl-side-name { flex: 0 0 100%; margin-bottom: 2px; color: var(--ink-3); }
 .gl-big { font-size: clamp(44px, 5vw, 64px); font-weight: 800; letter-spacing: -0.045em; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
 .gl-big-unit { font-size: 16px; font-weight: 600; color: var(--ink-2); }
 .gl-bar { display: block; margin: 0 0 10px; border: 1.5px solid var(--ink); background: var(--white); }
@@ -290,7 +289,7 @@
 .gl-label { display: block; }
 .gl-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 3px; }
 .gl-count { font-family: var(--font-mono); font-weight: 500; font-size: 12px; color: var(--ink-3); }
-.gl-thin { font-family: var(--font-mono); font-weight: 500; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--clay); }
+.gl-thin { font-family: var(--font-mono); font-weight: 500; font-size: 12px; letter-spacing: 0.02em; color: var(--clay); }
 .gl-tiles { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
 svg.gl-tiles { display: block; max-width: 100%; height: auto; overflow: visible; }
 svg.gl-tile { flex: none; display: block; overflow: visible; }
@@ -343,7 +342,7 @@ svg.gl-tile { flex: none; display: block; overflow: visible; }
 .list-groups { border-top: 1px solid var(--line); padding-top: 10px; }
 .list-group { margin-bottom: 16px; }
 .list-group h3 { margin: 0 0 4px; font-size: 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
-.list-layer { color: var(--ink-3); font-size: 10px; }
+.list-layer { color: var(--ink-3); }
 .list-group ul { list-style: none; margin: 0; padding: 0; }
 .node-button { font: inherit; font-size: 14.5px; line-height: 1.4; color: var(--ink-2); background: none; border: 0; border-left: 3px solid transparent; padding: 3px 0 3px 8px; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 .node-button:hover { color: var(--ink); text-decoration: underline; }
@@ -538,12 +537,12 @@ svg.gl-tile { flex: none; display: block; overflow: visible; }
 @media (scripting: enabled) and (min-width: 761px) and (max-width: 1180px) {
   .lead .facts { gap: 14px 20px; }
   .lead .facts dd { font-size: 22px; }
-  .lead .facts dt { font-size: 10px; letter-spacing: 0.06em; }
 }
 
 /* Short wide windows: the headline tightens so the facts stay on screen. */
 @media (scripting: enabled) and (min-width: 761px) and (max-height: 760px) {
   .lead .display { font-size: clamp(36px, 4vw, 56px); margin: 12px 0 14px; }
+  .lead-free { font-size: 16.5px; }
   .lead-purpose { font-size: 16.5px; margin-bottom: 20px; }
   .lead-actions { margin-bottom: 22px; }
   .lead .facts { padding-top: 14px; }
@@ -556,7 +555,7 @@ svg.gl-tile { flex: none; display: block; overflow: visible; }
 @media (scripting: enabled) and (max-width: 760px) {
   .lead { padding: 28px var(--gutter) 0; }
   .lead .display { font-size: clamp(38px, 11vw, 48px); }
-  .lead-purpose { font-size: 16.5px; }
+  .lead-free, .lead-purpose { font-size: 16.5px; }
   .lead-actions { margin-bottom: 24px; }
   .lead-actions .btn { flex: 1 1 auto; }
   .lead .facts { gap: 14px 22px; }
