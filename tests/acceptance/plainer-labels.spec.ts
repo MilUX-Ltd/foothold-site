@@ -30,11 +30,11 @@ const pageText = (page: Page) =>
   });
 
 test.describe('the home page opening', () => {
-  test('says it is free and needs no sign-up in a plain sentence under the headline, with no kicker', async ({ page }) => {
+  test('says it is free and needs no account in a plain sentence under the headline, with no kicker', async ({ page }) => {
     await open(page, '/');
     await expect(page.locator('.kicker')).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('A defence business, ready to run.');
-    await expect(page.locator('h1 + p')).toHaveText('It is free to use and needs no sign-up.');
+    await expect(page.locator('h1 + p')).toHaveText('It is free to use and needs no account.');
     await expect(page.locator('main')).not.toContainText('public sources');
     await expect(page.locator('.lead-purpose')).toContainText('Foothold gives a small UK defence business its folders');
   });
@@ -104,10 +104,10 @@ test.describe('who made it', () => {
       await page.goto(path);
       const footer = page.getByRole('contentinfo');
       const built = footer.locator('.footer-built');
-      await expect(built).toContainText('Built by MilUX, founded by Matt Odell.');
-      await expect(built.getByRole('link', { name: 'MilUX', exact: true })).toHaveAttribute('href', 'https://milux.co.uk');
+      await expect(built).toContainText('Built by MilUX, founded by Matt Odell, using AI-assisted engineering.');
+      await expect(built.getByRole('link', { name: 'MilUX', exact: true })).toHaveAttribute('href', 'https://milux.co.uk/');
       await expect(built.getByRole('link', { name: 'Matt Odell', exact: true })).toHaveAttribute('href', 'https://milux.co.uk/about/');
-      await expect(footer).toContainText('This was built with AI.');
+      await expect(footer).toContainText('How Foothold is built.');
       const family = footer.locator('.footer-family');
       await expect(family).toHaveText('Also from MilUX: Tally, Alexandria and synoia.');
       await expect(family.getByRole('link', { name: 'Tally', exact: true })).toHaveAttribute('href', 'https://tally.milux.co.uk/');

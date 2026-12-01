@@ -13,6 +13,7 @@ const released = hasRelease(loadRelease());
     <ul>
       <li><a href="/map/" aria-current={here.startsWith('/map') ? 'page' : undefined}>Map</a></li>
       {released && <li><a href="/install/" aria-current={here.startsWith('/install') ? 'page' : undefined}>Install</a></li>}
+      <li><a href="/about/" aria-current={here.startsWith('/about') ? 'page' : undefined}>About</a></li>
     </ul>
   </nav>
 </header>

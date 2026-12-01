@@ -163,6 +163,10 @@ input::placeholder { color: #747b73; font-weight: 400; }
 .footer-built a { display: inline-block; padding: 4px 0; color: var(--ink); }
 .footer-family { margin-top: 2px; color: var(--ink-2); font-size: 14.5px; font-weight: 600; }
 .footer-family a { display: inline-block; padding: 4px 0; color: var(--ink); }
+/* The About page: one reading column. */
+.about-page { max-width: 44rem; }
+.about-page h2 { margin: 32px 0 8px; }
+.about-page li + li { margin-top: 6px; }
 .footer-counted { margin-top: 10px; color: var(--ink-2); font-size: 13.5px; }
 
 @media (prefers-reduced-motion: reduce) {
