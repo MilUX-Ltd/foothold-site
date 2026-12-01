@@ -46,7 +46,7 @@ test('no longer calls itself an early build, and links to the pack', async ({ pa
   await expect(page.getByText('This is an early build.')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Get the pack on GitHub' })).toHaveAttribute('href', 'https://github.com/MilUX-Ltd/foothold');
   const footer = page.getByRole('contentinfo');
-  await expect(footer).toContainText('This was built with AI.');
+  await expect(footer).toContainText('Built by MilUX using AI-assisted engineering. How Foothold is built.');
   await expect(footer.getByRole('link', { name: 'Foothold pack on GitHub' })).toHaveAttribute('href', 'https://github.com/MilUX-Ltd/foothold');
 });
 
