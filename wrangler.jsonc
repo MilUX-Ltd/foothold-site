@@ -1,21 +1,47 @@
-// Cloudflare Workers static assets (docs/adr/0002): a Worker that serves ./dist
-// and runs no code of its own, at the custom domain foothold.milux.co.uk. Cloudflare
-// creates the DNS record and the certificate for a custom domain itself; the
-// milux.co.uk zone's other records, MX included, are not touched. No bindings yet.
-// Deploys run from the pipeline only, and only while deploys are switched on.
+// Cloudflare Workers static assets (docs/adr/0002) at the custom domain
+// foothold.milux.co.uk, with one Worker route: the read-only connector at /mcp
+// (docs/adr/0005, amended by docs/adr/0010). Pages are served straight from
+// ./dist; only /mcp runs the Worker. Cloudflare creates the DNS record and the
+// certificate for a custom domain itself; the milux.co.uk zone's other records,
+// MX included, are not touched. Deploys run from the pipeline only, and only
+// while deploys are switched on.
 //
-// The connector route (/mcp, docs/adr/0005) comes in a later card, with the Worker
-// code and its rate limit.
+// The connector holds no secret and calls no model. Its data is bundled into the
+// Worker at build time from the checked files in .foothold/, so run the build
+// before deploying. It answers only while the var MCP_ENABLED is "true"; set it to
+// anything else and /mcp answers 404 while the site carries on as before.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "foothold-site",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   "routes": [{ "pattern": "foothold.milux.co.uk", "custom_domain": true }],
-  // `wrangler preview` (pull request previews) refuses to run without this block; it can be empty.
-  "previews": {},
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/mcp"]
+  },
+  // The connector at /mcp: a coarse rate-limit binding (approximate, per location)
+  // in front of a strict per-address limiter (worker/mcp-limiter.ts), both keyed on
+  // the caller's network address; the limit per address per minute is the var
+  // MCP_ADDRESS_LIMIT. The limiter counts in memory and stores nothing.
+  "ratelimits": [{ "name": "MCP_RATE_LIMIT", "namespace_id": "1007", "simple": { "limit": 1200, "period": 60 } }],
+  "vars": { "MCP_ENABLED": "true", "MCP_ADDRESS_LIMIT": "1200" },
+  "durable_objects": {
+    "bindings": [{ "name": "MCP_LIMITER", "class_name": "McpRateLimiter" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["McpRateLimiter"] }],
+  // Worker Previews (pull request previews, `wrangler preview`) do not inherit the
+  // top-level vars and bindings, and refuse to run without this block; each preview
+  // gets its own Durable Object namespace. Previews use a low limit so a short
+  // burst can show the limiter working.
+  "previews": {
+    "ratelimits": [{ "name": "MCP_RATE_LIMIT", "namespace_id": "1008", "simple": { "limit": 120, "period": 60 } }],
+    "vars": { "MCP_ENABLED": "true", "MCP_ADDRESS_LIMIT": "15" },
+    "durable_objects": {
+      "bindings": [{ "name": "MCP_LIMITER", "class_name": "McpRateLimiter" }]
+    }
   }
 }

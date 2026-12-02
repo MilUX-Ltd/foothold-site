@@ -4,7 +4,8 @@
     ".astro/types.d.ts",
     "src/**/*",
     "tests/**/*",
-    "scripts/**/*"
+    "scripts/**/*",
+    "worker/**/*"
   ],
   "exclude": [
     "dist",

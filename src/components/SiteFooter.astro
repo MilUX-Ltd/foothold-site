@@ -1,6 +1,6 @@
 ---
 // The footer on every page: who built the site and how, the other resources
-// from MilUX, each on its own site, the way to the pack, and, once visits are
+// from MilUX, each on its own site, the connect page, the way to the pack, and, once visits are
 // counted, a line saying so.
 import { beaconConfig } from '../lib/analytics';
 const counted = beaconConfig() !== null;
@@ -14,6 +14,7 @@ const family = [
   <p class="footer-built">Built by <a href="https://milux.co.uk/">MilUX</a>, founded by <a href="https://milux.co.uk/about/">Matt Odell</a>, using AI-assisted engineering. <a href="/about/#built">How Foothold is built.</a></p>
   <p class="footer-family">Also from MilUX: {family.map(([href, name], i) => <>{i > 0 && (i === family.length - 1 ? ' and ' : ', ')}<a href={href}>{name}</a></>)}.</p>
   <ul class="footer-links">
+    <li><a href="/connect/">Use Foothold from your AI assistant</a></li>
     <li><a href="https://github.com/MilUX-Ltd/foothold">Foothold pack on GitHub</a></li>
   </ul>
   {counted && <p class="footer-counted">This site sets no cookies. Visits are counted with Cloudflare Web Analytics, which uses no cookies.</p>}
