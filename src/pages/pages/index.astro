@@ -2,19 +2,20 @@
 // Every reference page the site shows (ADR 0010), grouped by kind.
 import '../../styles/reference.css';
 import Base from '../../layouts/Base.astro';
-import { loadMap } from '../../lib/map';
+import { ceasedIds, loadMap } from '../../lib/map';
 import { kindLabel } from '../../lib/graph/model';
-import { groupPages, loadPages } from '../../lib/pages';
+import { groupPages, loadPages, referencePageCount } from '../../lib/pages';
 import { pageHref } from '../../lib/pages-schema.mjs';
 
 const map = loadMap();
 const pages = loadPages(map);
-const groups = groupPages(pages);
+const groups = groupPages(pages, ceasedIds(map));
+const count = referencePageCount(pages);
 ---
 <Base title="Reference pages: Foothold" description="Read the reference pages in Foothold: public bodies, programmes, frameworks, portals, networks, clusters and investors.">
   <header class="page-hero ref-hero">
     <h1>Reference pages</h1>
-    <p class="lede">The defence reference in Foothold, page by page: who buys, the programmes and frameworks they buy through, the portals they publish on, and the networks and investors around them. {pages.pages.length === 1 ? 'One page' : `${pages.pages.length} pages`}, from Foothold {pages.pack_version}.</p>
+    <p class="lede">The defence reference in Foothold, page by page: who buys, the programmes and frameworks they buy through, the portals they publish on, and the networks and investors around them. {count === 1 ? 'One page' : `${count} pages`}, from Foothold {pages.pack_version}.</p>
   </header>
   {groups.length === 0 ? (
     <div class="note"><p>The pages arrive with the next release of the pack. Until then you can <a href="/map/">look around the map</a>.</p></div>
@@ -22,9 +23,9 @@ const groups = groupPages(pages);
     <div class="ref-index">
       {groups.map((group) => (
         <section aria-labelledby={`kind-${group.kind}`}>
-          <h2 id={`kind-${group.kind}`}>{kindLabel(group.kind)} <span class="legend-count">{group.pages.length}</span></h2>
+          <h2 id={`kind-${group.kind}`}>{kindLabel(group.kind)} <span class="legend-count">{group.count}</span></h2>
           <ul>
-            {group.pages.map((page) => <li><a href={pageHref(page.slug)}>{page.title}</a></li>)}
+            {group.pages.map((page) => <li><a href={pageHref(page.slug)}>{page.title}</a>{page.ceased && <span class="status-tag">Ceased</span>}</li>)}
           </ul>
         </section>
       ))}

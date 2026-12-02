@@ -1,8 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { countByKind, edgesFor, facts, listRoutes, loadMap } from '../../src/lib/map';
+import { referencePageCount } from '../../src/lib/pages';
+import { validatePages } from '../../src/lib/pages-schema.mjs';
 
 const map = loadMap(resolve(__dirname, '../fixtures/foothold-map.json'));
+const checkedPages = validatePages(JSON.parse(readFileSync(resolve(__dirname, '../fixtures/foothold-pages.json'), 'utf8')), new Set(map.nodes.map((n) => n.id)));
+if (!checkedPages.ok) throw new Error('the pages fixture should be accepted');
+const pages = checkedPages.pages;
 
 describe('countByKind', () => {
   it('counts nodes by kind, with keys in a fixed order', () => {
@@ -15,7 +21,14 @@ describe('countByKind', () => {
 
 describe('facts', () => {
   it('draws the fact strip from the data', () => {
-    expect(facts(map)).toEqual({ defencePages: 8, skills: 3, folders: 4, routes: 2, packVersion: '0.0.0' });
+    expect(facts(map, pages)).toEqual({ referencePages: 7, skills: 3, folders: 4, routes: 2, packVersion: '0.0.0' });
+  });
+
+  it('counts the readable reference pages, the same number the Pages and Connect pages use, not the defence map nodes', () => {
+    // The fixture has eight defence nodes; one is withheld from the reference pages.
+    expect(map.nodes.filter((n) => n.layer === 'defence')).toHaveLength(8);
+    expect(referencePageCount(pages)).toBe(pages.pages.length);
+    expect(facts(map, pages).referencePages).toBe(referencePageCount(pages));
   });
 });
 

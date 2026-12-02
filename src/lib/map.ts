@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { z } from 'zod';
 import { mapSchema, validateMap } from './map-schema.mjs';
+import { referencePageCount, type PagesFile } from './pages';
+import { CEASED_STATUS, isCeased } from './status';
 
 export type FootholdMap = z.infer<typeof mapSchema>;
 export type MapNode = FootholdMap['nodes'][number];
@@ -36,8 +38,12 @@ export interface NodeEdges {
 }
 
 export interface Facts {
-  /** Pages on the defence map: every node in the defence layer. */
-  defencePages: number;
+  /**
+   * The readable reference pages: the pages file's served pages, the same number the
+   * Pages and Connect pages give. Not the defence map nodes, which include a
+   * placeholder and a template the pack withholds.
+   */
+  referencePages: number;
   skills: number;
   folders: number;
   routes: number;
@@ -68,15 +74,22 @@ export function countByKind(map: FootholdMap): Record<string, number> {
 }
 
 /** The numbers the page's fact strip shows. */
-export function facts(map: FootholdMap): Facts {
+export function facts(map: FootholdMap, pages: PagesFile): Facts {
   const kinds = countByKind(map);
   return {
-    defencePages: map.nodes.filter((n) => n.layer === 'defence').length,
+    referencePages: referencePageCount(pages),
     skills: kinds.skill ?? 0,
     folders: kinds.folder ?? 0,
     routes: map.routes.length,
     packVersion: map.pack_version,
   };
+}
+
+export { CEASED_STATUS, isCeased };
+
+/** The ids of every node the pack marks as ceased. The pages file carries no status, so pages join to these by id. */
+export function ceasedIds(map: FootholdMap): Set<string> {
+  return new Set(map.nodes.filter(isCeased).map((n) => n.id));
 }
 
 /** Every route with each step's skill resolved to its name, in the order the pack gives. */

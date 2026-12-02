@@ -16,7 +16,7 @@
 import '../styles/explorer.css';
 import SceneNode from './SceneNode.astro';
 import { facts, listRoutes, loadMap } from '../lib/map';
-import { buildGraph, groupByKind, kindLabel, layerLabel } from '../lib/graph/model';
+import { buildGraph, groupByKind, kindLabel, layerLabel, liveCount } from '../lib/graph/model';
 import { edgeStyle, kindStyle, PALETTE, PATH_STYLE } from '../lib/graph/style';
 import { typeLabel } from '../lib/graph/connections';
 import { isQuietType } from '../lib/graph/edge-filter';
@@ -33,16 +33,17 @@ interface Props {
 const { landing = false } = Astro.props;
 
 const map = loadMap();
+const pages = loadPages(map);
 const graph = buildGraph(map);
 const groups = groupByKind(graph);
 const routes = listRoutes(map);
-const summary = facts(map);
+const summary = facts(map, pages);
 // The headline's second button leads to the install page once there is a release to offer.
 const released = hasRelease(loadRelease());
 // Each served reference page's address, so the list and the selection can link to it (ADR 0010).
-const addresses = pageAddresses(loadPages(map));
+const addresses = pageAddresses(pages);
 const strip = [
-  { label: 'Defence pages', value: summary.defencePages.toLocaleString('en-GB') },
+  { label: 'Reference pages', value: summary.referencePages.toLocaleString('en-GB') },
   { label: 'Skills', value: summary.skills.toLocaleString('en-GB') },
   { label: 'Folders', value: summary.folders.toLocaleString('en-GB') },
   { label: 'Jobs', value: summary.routes.toLocaleString('en-GB') },
@@ -80,7 +81,7 @@ const presentKinds = new Set(graph.nodes.map((n) => n.kind));
 const wheelKinds = ['organisation', 'programme', 'framework', 'portal', 'event-series', 'cluster', 'network'].filter((k) => presentKinds.has(k));
 const mapLines = ['parent', 'customer', 'operator', 'service', 'reads', 'writes', 'step'].filter((t) => edgeTypes.includes(t));
 ---
-<div class="explorer" id="explorer" data-state={landing ? 'landing' : 'exploring'} data-view="map" data-ready="false">
+<div class="explorer" id="explorer" data-state={landing ? 'landing' : 'exploring'} data-page={landing ? 'home' : 'map'} data-view="map" data-ready="false">
   {landing ? (
     <div class="lead" id="lead">
       <h1 class="display">A defence business, ready to run<span class="stop">.</span></h1>
@@ -122,6 +123,8 @@ const mapLines = ['parent', 'customer', 'operator', 'service', 'reads', 'writes'
       sheet over its foot. */}
   <div class="map-frame" id="map-frame">
   <div class="map-stage" id="map-views" data-lit="">
+    {/* Home page only: a plain wheel scrolls the page, so the first one over the map says how to zoom. Filled once by the viewer. */}
+    {landing && <p class="wheel-hint" id="wheel-hint" role="status" aria-live="polite"></p>}
     <p class="view-note" id="view-note" hidden>This page is not in this view. <a href="?view=map" id="view-note-link">See it on the whole map.</a></p>
     <div class="view-pane pane-map" data-view-pane="map">
       <div class="vp-inner vp-map">
@@ -361,7 +364,7 @@ const mapLines = ['parent', 'customer', 'operator', 'service', 'reads', 'writes'
                           {m.shape === 'triangle' && <polygon points="8,2 14.5,14 1.5,14" fill={m.fill} stroke={m.stroke} stroke-width="2" />}
                           {m.shape === 'hexagon' && <polygon points="4.5,2 11.5,2 15,8 11.5,14 4.5,14 1,8" fill={m.fill} stroke={m.stroke} stroke-width="2" />}
                         </svg>
-                        {kindLabel(g.kind)} <span class="legend-count">{g.nodes.length}</span>
+                        {kindLabel(g.kind)} <span class="legend-count">{liveCount(g.nodes)}</span>
                       </li>
                     );
                   })}
@@ -406,10 +409,12 @@ const mapLines = ['parent', 'customer', 'operator', 'service', 'reads', 'writes'
             Choose a view above the drawing; the left and right arrow keys move between them. Point at a page to light it and its named connections, and choose it to select it and list them. In the drawing, Tab reaches the pages and the arrow keys move from one to the next; Enter chooses and Escape clears. In How a job runs, choose a job or a step to light its path.
           </p>
           <p class="map-help" data-views="map">
-            On the whole map, drag to move and scroll or pinch to zoom, or use the buttons; with the drawing focused, plus and minus zoom and 0 fits it again. More names appear as you zoom in.
+            {landing
+              ? 'On the whole map, drag to move; hold Ctrl or ⌘ and scroll, or pinch, to zoom, or use the buttons. Scrolling without a key moves the page. With the drawing focused, plus and minus zoom and 0 fits it again. More names appear as you zoom in.'
+              : 'On the whole map, drag to move and scroll or pinch to zoom, or use the buttons; with the drawing focused, plus and minus zoom and 0 fits it again. More names appear as you zoom in.'}
           </p>
           <p class="map-help" id="map-help" data-views="network" hidden>
-            Drag to move and scroll to zoom, or use the buttons. Choose a page to select it and list its connections. With the map focused, the arrow keys move it, plus and minus zoom, 0 fits the whole map and Escape clears the selection. In the 3D view, dragging turns the map; hold shift to move it.
+            {landing ? 'Drag to move; hold Ctrl or ⌘ and scroll to zoom, or use the buttons.' : 'Drag to move and scroll to zoom, or use the buttons.'} Choose a page to select it and list its connections. With the map focused, the arrow keys move it, plus and minus zoom, 0 fits the whole map and Escape clears the selection. In the 3D view, dragging turns the map; hold shift to move it.
           </p>
         </div>
       </section>
@@ -439,10 +444,10 @@ const mapLines = ['parent', 'customer', 'operator', 'service', 'reads', 'writes'
       <div class="list-groups">
         {groups.map((g) => (
           <div class="list-group" data-kind={g.kind}>
-            <h3>{kindLabel(g.kind)} <span class="legend-count">{g.nodes.length}</span> <span class="mono list-layer">{layerLabel(g.layer)}</span></h3>
+            <h3>{kindLabel(g.kind)} <span class="legend-count">{liveCount(g.nodes)}</span> <span class="mono list-layer">{layerLabel(g.layer)}</span></h3>
             <ul>
               {g.nodes.map((node) => (
-                <li><button type="button" class="node-button" data-id={node.id} data-page={addresses.get(node.id)}>{node.name}</button>{addresses.has(node.id) && <a class="node-read" href={addresses.get(node.id)} aria-label={`Read ${node.name}`}>Read</a>}</li>
+                <li><button type="button" class="node-button" data-id={node.id} data-page={addresses.get(node.id)}>{node.name}</button>{node.ceased && <span class="status-tag">Ceased</span>}{addresses.has(node.id) && <a class="node-read" href={addresses.get(node.id)} aria-label={`Read ${node.name}`}>Read</a>}</li>
               ))}
             </ul>
           </div>

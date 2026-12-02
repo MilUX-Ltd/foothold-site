@@ -22,9 +22,9 @@ test('has the landmarks, a skip link and the mark', async ({ page }) => {
 
 test('the fact strip is drawn from the data', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('dl.facts')).toContainText('Defence pages');
+  await expect(page.locator('dl.facts')).toContainText('Reference pages');
   const value = (label: string) => page.locator('dl.facts div', { hasText: label }).locator('dd');
-  await expect(value('Defence pages')).toHaveText('8');
+  await expect(value('Reference pages')).toHaveText('7');
   await expect(value('Skills')).toHaveText('3');
   await expect(value('Folders')).toHaveText('4');
   await expect(value('Jobs')).toHaveText('2');

@@ -23,6 +23,7 @@ import { readPayload } from '../../lib/graph/payload';
 import { routeLit, routeView, type RouteInput, type RouteStep, type RouteView } from '../../lib/graph/routes';
 import { DEFAULT_STATE, queryToState, startView, stateToQuery, type MapState } from '../../lib/graph/url-state';
 import { DRAWN_VIEWS, stepFor, VIEW_LABELS, type DrawnView, type ViewName } from '../../lib/graph/view-common';
+import { WHEEL_HINT, WHEEL_HINT_MS, wheelAction } from '../../lib/wheel-intent';
 import { MapCamera } from './camera';
 import { Drawings } from './drawings';
 import { MapRenderer } from './render';
@@ -112,6 +113,28 @@ export async function startViewer(): Promise<void> {
     status.textContent = '';
     window.setTimeout(() => (status.textContent = message), 30);
   };
+
+  // ---- the wheel ----------------------------------------------------------------
+  // On the home page a plain wheel scrolls the page past the map; Ctrl or Command
+  // with it zooms (lib/wheel-intent.ts). The first plain wheel there puts a short
+  // hint on the map, once: it takes no clicks, fades after a few seconds and is
+  // announced politely by its own live region.
+  const home = explorer.dataset.page === 'home';
+  const hint = document.getElementById('wheel-hint');
+  let hinted = false;
+  function showWheelHint() {
+    if (hinted || !hint) return;
+    hinted = true;
+    hint.textContent = WHEEL_HINT;
+    hint.classList.add('is-shown');
+    window.setTimeout(() => hint.classList.remove('is-shown'), WHEEL_HINT_MS);
+  }
+  /** Whether this wheel zooms the map. If not, the page scrolls as normal and the hint may show. */
+  function wheelZooms(ev: WheelEvent): boolean {
+    if (wheelAction({ home, full, ctrlKey: ev.ctrlKey, metaKey: ev.metaKey }) === 'zoom') return true;
+    showWheelHint();
+    return false;
+  }
 
   // ---- the whole map's camera, started at once so the drawing is fitted before anything else ----
   if (svg) {
@@ -744,6 +767,7 @@ export async function startViewer(): Promise<void> {
     svg.addEventListener(
       'wheel',
       (ev) => {
+        if (!wheelZooms(ev)) return;
         ev.preventDefault();
         const p = local(ev);
         cam.zoomBy(Math.pow(1.0018, -ev.deltaY * (ev.deltaMode === 1 ? 16 : 1)), p.x, p.y);
@@ -849,6 +873,7 @@ export async function startViewer(): Promise<void> {
     canvas.addEventListener(
       'wheel',
       (ev) => {
+        if (!wheelZooms(ev)) return;
         ev.preventDefault();
         const p = local(ev);
         renderer?.zoomBy(ev.deltaY < 0 ? 1.12 : 1 / 1.12, p.x, p.y);

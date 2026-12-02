@@ -41,7 +41,7 @@ test.describe('the home page opening', () => {
 
   test('the fact labels read in sentence case', async ({ page }) => {
     await open(page, '/');
-    await expect(page.locator('dl.facts dt')).toHaveText(['Defence pages', 'Skills', 'Folders', 'Jobs', 'Pack version']);
+    await expect(page.locator('dl.facts dt')).toHaveText(['Reference pages', 'Skills', 'Folders', 'Jobs', 'Pack version']);
     for (const t of await page.locator('dl.facts dt').evaluateAll((els) => els.map((e) => getComputedStyle(e).textTransform))) expect(t).toBe('none');
   });
 });

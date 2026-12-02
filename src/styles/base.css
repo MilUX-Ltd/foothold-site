@@ -210,3 +210,6 @@ main.stage { max-width: none; padding: 0; }
 .founder-actions .btn-sm { min-height: 36px; height: 36px; padding: 0 12px; font-size: 14px; }
 @media (min-width: 640px) { .founder-body { grid-template-columns: 160px minmax(0, 1fr); gap: 28px; align-items: start; } }
 
+
+/* A page the pack marks as ceased: still listed and readable, labelled in words beside its name. */
+.status-tag { display: inline-block; margin-left: 8px; padding: 0 6px; font-family: var(--font-mono); font-size: 12px; font-weight: 500; line-height: 1.6; color: var(--ink-2); border: 1px solid var(--ink-3); border-radius: 3px; vertical-align: 1px; }

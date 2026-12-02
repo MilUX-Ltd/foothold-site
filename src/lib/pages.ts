@@ -30,6 +30,11 @@ export function loadPages(map: FootholdMap, file: string = resolve(process.cwd()
   return result.pages;
 }
 
+/** How many reference pages can be read: the one count the home, Pages and Connect pages all use. */
+export function referencePageCount(pages: PagesFile): number {
+  return pages.pages.length;
+}
+
 /** Each served page's site address, by node id. */
 export function pageAddresses(pages: PagesFile): Map<string, string> {
   return new Map(pages.pages.map((p) => [p.id, pageHref(p.slug)]));
@@ -55,8 +60,19 @@ export function linkTarget(url: string, slugs: Set<string>): LinkTarget {
   return { kind: 'text' };
 }
 
-/** The pages grouped by kind, in name order, for the list of every page. */
-export function groupPages(pages: PagesFile): { kind: string; pages: ReferencePage[] }[] {
+export interface PageGroup {
+  kind: string;
+  /** Every page of the kind, in title order, each saying whether the pack marks it ceased. */
+  pages: (ReferencePage & { ceased: boolean })[];
+  /** The pages that have not ceased: the number shown beside the kind. */
+  count: number;
+}
+
+/**
+ * The pages grouped by kind, in name order, for the list of every page. A page whose
+ * id is in `ceased` stays in the list, marked, and is left out of its group's count.
+ */
+export function groupPages(pages: PagesFile, ceased: ReadonlySet<string> = new Set()): PageGroup[] {
   const groups = new Map<string, ReferencePage[]>();
   for (const page of pages.pages) {
     if (!groups.has(page.kind)) groups.set(page.kind, []);
@@ -64,5 +80,8 @@ export function groupPages(pages: PagesFile): { kind: string; pages: ReferencePa
   }
   return [...groups.entries()]
     .sort(([a], [b]) => a.localeCompare(b, 'en-GB'))
-    .map(([kind, list]) => ({ kind, pages: list.sort((a, b) => a.title.localeCompare(b.title, 'en-GB')) }));
+    .map(([kind, list]) => {
+      const sorted = list.sort((a, b) => a.title.localeCompare(b.title, 'en-GB')).map((p) => ({ ...p, ceased: ceased.has(p.id) }));
+      return { kind, pages: sorted, count: sorted.filter((p) => !p.ceased).length };
+    });
 }
