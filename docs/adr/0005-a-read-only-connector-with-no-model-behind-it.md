@@ -1,6 +1,6 @@
 # 0005: A read-only connector with no model behind it
 
-Status: accepted, November 2026
+Status: accepted, November 2026. Amended by 0010: reference pages are served as text.
 
 ## Context
 
