@@ -208,7 +208,8 @@ describe('nothing from a skill file leaves the connector', () => {
         expect(raw).not.toContain('zqxjv');
       }
     }
-  });
+    // Several hundred calls; under a full parallel run they can pass the default timeout.
+  }, 60_000);
 
   it('get_page only ever returns entries from the pages file', async () => {
     const env = makeEnv();

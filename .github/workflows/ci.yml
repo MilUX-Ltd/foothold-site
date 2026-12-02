@@ -1,6 +1,6 @@
 # Foothold site pipeline: lint, type check, unit tests, a build in fixture mode,
-# the public-terms guard, the bundle-size check and the accessibility floor on
-# every pull request and every push to main. A red check blocks merge (branch
+# the public-terms guard, the bundle-size check, a dry run of the Worker bundle
+# and the accessibility floor on every pull request and every push to main. A red check blocks merge (branch
 # protection on main requires the "All checks" job).
 #
 # Deploys are switched off until the repository variable DEPLOY_ENABLED is set to
@@ -47,6 +47,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # The Worker imports the checked data files the build step writes, so write them first.
+      - name: Data from the fixture
+        run: npm run data
+        env:
+          FOOTHOLD_DATA_SOURCE: fixture
+          FOOTHOLD_RELEASE_SOURCE: fixture
       - run: npm run typecheck
 
   unit:
@@ -79,6 +85,9 @@ jobs:
         run: node scripts/check-bundle-size.mjs
       - name: Public-terms guard (repository and built site)
         run: npm run check:public
+      # The Worker bundles the .foothold/ files the build wrote; prove it bundles. No secret is read.
+      - name: Worker bundles (dry run)
+        run: npx wrangler deploy --dry-run --outdir "$RUNNER_TEMP/worker"
 
   e2e:
     name: Journeys and accessibility (Playwright, axe)
