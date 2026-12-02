@@ -2,6 +2,7 @@
 // About Foothold: how it fits with the other MilUX resources, and how the
 // site was built. A page that explains the site itself; static.
 import Base from '../layouts/Base.astro';
+import AboutMilux from '../components/AboutMilux.astro';
 ---
 <Base title="About: Foothold" description="How Foothold fits with Tally, Alexandria and synoia, and how this site was built.">
   <div class="about-page">
@@ -9,6 +10,9 @@ import Base from '../layouts/Base.astro';
       <h1>About Foothold<span class="stop">.</span></h1>
       <p class="lede">Foothold gives a small UK defence business its folders, the AI skills that do the jobs, and a map of the organisations it will deal with.</p>
     </header>
+    <AboutMilux>
+      <p>Foothold is the same business structure that we run MilUX on, with the defence knowledge we have picked up along the way, and it is free for any small defence business to use. If you get in touch about your own work, it is me you will speak to, and there is more about me and about MilUX on <a href="https://milux.co.uk/about/">our About page</a>.</p>
+    </AboutMilux>
     <h2 id="fits">How Foothold fits with our other resources</h2>
     <p>Foothold is one of four resources from MilUX. Each does one job.</p>
     <ul>
@@ -19,6 +23,6 @@ import Base from '../layouts/Base.astro';
     </ul>
     <p>Each one works without the others. Tally, Foothold and Alexandria are free to use; synoia is a paid product. <a href="https://milux.co.uk/resources/">See how they fit together.</a></p>
     <h2 id="built">How it was built</h2>
-    <p>Foothold was built by <a href="https://milux.co.uk/">MilUX</a>. This site was built with AI, using our agentic engineering method: decisions recorded first, acceptance tests written before code, and every change through automated checks and human review. If you would like to know more, please <a href="https://milux.co.uk/contact/">get in touch</a>.</p>
+    <p>Foothold was built with AI, using our agentic engineering method: decisions recorded first, acceptance tests written before code, and every change through automated checks and human review. If you would like to know more, please <a href="https://milux.co.uk/contact/">get in touch</a>.</p>
   </div>
 </Base>
