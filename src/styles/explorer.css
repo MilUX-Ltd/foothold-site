@@ -628,3 +628,8 @@ svg.gl-tile { flex: none; display: block; overflow: visible; }
   .explorer.is-full #map-full-open { display: none; }
   .explorer.is-full #map-full-close { display: inline-block; }
 }
+
+/* Home page only: the one-off hint that a plain wheel scrolls the page and Ctrl or Command with it zooms.
+   It lies over the foot of the drawing, takes no clicks and fades out (at once with reduced motion, see base.css). */
+.wheel-hint { position: absolute; z-index: 2; right: 16px; bottom: 16px; max-width: min(22rem, calc(100% - 32px)); margin: 0; padding: 8px 12px; font-size: 14.5px; font-weight: 600; color: var(--ink); background: var(--white); border: 1.5px solid var(--ink); box-shadow: var(--shadow-card); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
+.wheel-hint.is-shown { opacity: 1; visibility: visible; transition: opacity 0.2s ease, visibility 0s linear 0s; }

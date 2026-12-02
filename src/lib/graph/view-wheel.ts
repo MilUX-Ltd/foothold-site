@@ -12,7 +12,7 @@
 //
 // Positions are in map units with the centre at (0, 0). Mark sizes are in
 // screen pixels: the page keeps marks the same size on screen at any zoom.
-import { compareText, type Graph, type GraphNode } from './model';
+import { compareText, liveCount, type Graph, type GraphNode } from './model';
 import { byName, defenceFamilies, isNamedType, namedDegree, r1, type Ring } from './view-common';
 
 export interface WheelMark {
@@ -204,7 +204,7 @@ export function wheelLayout(graph: Graph, options: WheelOptions = {}): WheelLayo
         const angle = a + (col + 0.5 + (row % 2 ? 0.25 : -0.25) * (rows > 1 ? 1 : 0)) * unit;
         place(node, f.family.key, ring, polar(radiusOf(row), angle), { band });
       });
-      groups.push({ key: f.family.key, label: f.family.label, count: f.nodes.length, ring, a0: ra(a), a1: ra(a + span), r0: radiusOf(0), r1: radiusOf(rows - 1) });
+      groups.push({ key: f.family.key, label: f.family.label, count: liveCount(f.nodes), ring, a0: ra(a), a1: ra(a + span), r0: radiusOf(0), r1: radiusOf(rows - 1) });
       a += span + GROUP_GAP;
     });
   };

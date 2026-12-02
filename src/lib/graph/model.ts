@@ -5,6 +5,7 @@
 // Order is part of the contract. Nodes are held sorted by id and edges by
 // (from, to, type), compared by code unit rather than by locale, so every build
 // and every browser walks them in the same order whatever order the file gave.
+import { isCeased } from '../status';
 
 export type Layer = 'defence' | 'business';
 
@@ -13,6 +14,8 @@ export interface GraphNode {
   name: string;
   kind: string;
   layer: Layer;
+  /** Set when the pack marks the page ceased: it is drawn and listed, but left out of counts. */
+  ceased?: true;
 }
 
 export interface GraphEdge {
@@ -23,7 +26,8 @@ export interface GraphEdge {
 
 /** What the model is built from: the checked map file has these fields and more. */
 export interface GraphInput {
-  nodes: readonly GraphNode[];
+  /** Nodes as the map gives them; a `status` of "ceased" sets `ceased`. */
+  nodes: readonly (GraphNode & { status?: string })[];
   edges: readonly GraphEdge[];
 }
 
@@ -58,7 +62,7 @@ function compareEdges(a: GraphEdge, b: GraphEdge): number {
 /** Builds the model. Throws if an edge points at a node that is not there. */
 export function buildGraph(input: GraphInput): Graph {
   const nodes = input.nodes
-    .map(({ id, name, kind, layer }) => ({ id, name, kind, layer }))
+    .map(({ id, name, kind, layer, status, ceased }): GraphNode => ({ id, name, kind, layer, ...(ceased || isCeased({ status }) ? { ceased: true as const } : {}) }))
     .sort((a, b) => compareText(a.id, b.id));
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const edges = input.edges.map(({ from, to, type }) => ({ from, to, type })).sort(compareEdges);
@@ -95,6 +99,11 @@ export interface KindGroup {
   kind: string;
   layer: Layer;
   nodes: GraphNode[];
+}
+
+/** How many of these nodes have not ceased: the count shown beside a group. */
+export function liveCount(nodes: readonly GraphNode[]): number {
+  return nodes.filter((n) => !n.ceased).length;
 }
 
 /** Nodes grouped by kind: defence kinds first, then business, kinds in name order, nodes by name then id. */

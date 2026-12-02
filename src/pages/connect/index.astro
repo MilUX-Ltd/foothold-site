@@ -4,12 +4,12 @@
 // amended by ADR 0010). A page that explains the site itself; static, no script.
 import Base from '../../layouts/Base.astro';
 import { loadMap } from '../../lib/map';
-import { loadPages } from '../../lib/pages';
+import { loadPages, referencePageCount } from '../../lib/pages';
 
 const address = 'https://foothold.milux.co.uk/mcp';
 const map = loadMap();
 const pages = loadPages(map);
-const served = pages.pages.length;
+const served = referencePageCount(pages);
 const tools = [
   ['search', 'Finds public bodies, programmes, frameworks, portals, events, networks and clusters by name, acronym or kind, and the pack\'s own folders, skills and jobs.'],
   ['get_node', 'Gives one of them in full, with everything it is connected to, grouped by the kind of connection.'],
