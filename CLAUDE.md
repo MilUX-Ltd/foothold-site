@@ -24,7 +24,7 @@ Versions are pinned exactly in `package.json`; change them only by a reviewed pu
 - zod 4.6.7 holds the data contract (`src/lib/map-schema.mjs`), shared by the build step, the page code and the tests.
 - Cloudflare Workers static assets (`wrangler.jsonc`, assets in `./dist`, wrangler 4.165.0). No routes, bindings or custom domain yet.
 - Tests: Vitest 4.1.12 (logic), Playwright 1.65.1 with @axe-core/playwright 4.14.0 (journeys and accessibility), ESLint 10.15.0.
-- Data: built from the public pack repository `MilUX-Ltd/foothold` at build time (`npm run data`; `FOOTHOLD_DATA_SOURCE=fixture` uses the committed fixture in `tests/fixtures/`). This repository never holds or edits pack content.
+- Data: the map and the reference pages, built from the public pack repository `MilUX-Ltd/foothold` at the release's tag at build time (`npm run data`; `FOOTHOLD_DATA_SOURCE=fixture` uses the committed fixture in `tests/fixtures/`). This repository never holds or edits pack content.
 - Node 24 in CI; Node 22 or later locally. Locally: `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run build`, `npm run check:public`, `npm run test:e2e`.
 
 ## How to work
@@ -41,7 +41,7 @@ Versions are pinned exactly in `package.json`; change them only by a reviewed pu
 - Security headers from `public/_headers` on every page, asserted in unit tests and after every deploy. No inline scripts or styles; no `unsafe-inline` or `unsafe-eval`. The only third-party host is Cloudflare Web Analytics, a count of visits that sets no cookie, loaded on the live address only (`docs/adr/0009-visit-counts.md`).
 - No cookies, no accounts, no forms, no stored visitor data.
 - Data is checked by the schema before it reaches a page, and fails closed: a bad file stops the build. Never render data as HTML (no `set:html` on pack text).
-- No named individuals anywhere on the site, except the footer credit to the founder of MilUX. Organisations only. The schema refuses contact nodes and fields that can name a person.
+- No named individuals in what the site writes itself, except the footer credit to the founder of MilUX. The map schema refuses contact nodes and fields that can name a person. Reference pages (ADR 0010) show the pack's cited text, which names public figures by the maintainer's decision; personal contact details are withheld by the pack and refused by `src/lib/pages-schema.mjs`.
 - WCAG 2.2 AA on every page; every task works by keyboard.
 - Pinned dependencies and pinned action SHAs, Dependabot, secret scanning with push protection. No unverified installs.
 

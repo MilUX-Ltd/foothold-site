@@ -1,0 +1,87 @@
+{
+ "pack_version": "0.0.0",
+ "pages": [
+  {
+   "body": "# Ministry of Defence\n\n## Summary\n\nThe department that buys for defence. It runs the [Example Supplier Framework](page:intelligence-defence-landscape-frameworks-example-supplier-framework) and publishes on [Find a Tender](page:intelligence-defence-landscape-portals-find-a-tender).\n\n| Body | What it does |\n|---|---|\n| [Dstl](page:crm-organisations-mod-defence-science-and-technology-laboratory) | Science and technology |\n| Example Agency | Support |\n\n- See [GOV.UK](https://www.gov.uk/government/organisations/ministry-of-defence).\n- Text with markup that must stay text: <script>alert(1)</script> and <a href=\"x\" onclick=\"y\">a link</a>.\n\n> A quoted line.\n\n**Bold** and *italic* and `code`.",
+   "id": "CRM/organisations/mod/Ministry of Defence",
+   "kind": "organisation",
+   "last_reviewed": "2026-11-01",
+   "links": [
+    "crm-organisations-mod-defence-science-and-technology-laboratory",
+    "intelligence-defence-landscape-frameworks-example-supplier-framework",
+    "intelligence-defence-landscape-portals-find-a-tender"
+   ],
+   "path": "CRM/organisations/mod/Ministry of Defence.md",
+   "slug": "crm-organisations-mod-ministry-of-defence",
+   "title": "Ministry of Defence"
+  },
+  {
+   "body": "# Dstl\n\nScience and technology for the [Ministry of Defence](page:crm-organisations-mod-ministry-of-defence).\n\n1. Research\n2. Advice",
+   "id": "CRM/organisations/mod/Defence Science and Technology Laboratory",
+   "kind": "organisation",
+   "links": [
+    "crm-organisations-mod-ministry-of-defence"
+   ],
+   "path": "CRM/organisations/mod/Defence Science and Technology Laboratory.md",
+   "slug": "crm-organisations-mod-defence-science-and-technology-laboratory",
+   "title": "Defence Science and Technology Laboratory"
+  },
+  {
+   "body": "# Example Supplier Framework\n\nA made-up framework for tests. Write to enquiries@example.gov.uk.",
+   "id": "Intelligence/defence-landscape/Frameworks/Example Supplier Framework",
+   "kind": "framework",
+   "last_reviewed": "2026-10-15",
+   "links": [],
+   "path": "Intelligence/defence-landscape/Frameworks/Example Supplier Framework.md",
+   "slug": "intelligence-defence-landscape-frameworks-example-supplier-framework",
+   "title": "Example Supplier Framework"
+  },
+  {
+   "body": "# Find a Tender\n\nWhere notices are published.",
+   "id": "Intelligence/defence-landscape/Portals/Find a Tender",
+   "kind": "portal",
+   "links": [],
+   "path": "Intelligence/defence-landscape/Portals/Find a Tender.md",
+   "slug": "intelligence-defence-landscape-portals-find-a-tender",
+   "title": "Find a Tender"
+  },
+  {
+   "body": "# Example Innovation Programme\n\nA made-up programme. Bids go through [Find a Tender](page:intelligence-defence-landscape-portals-find-a-tender).",
+   "id": "Intelligence/defence-landscape/Programmes/Example Innovation Programme",
+   "kind": "programme",
+   "links": [
+    "intelligence-defence-landscape-portals-find-a-tender"
+   ],
+   "path": "Intelligence/defence-landscape/Programmes/Example Innovation Programme.md",
+   "slug": "intelligence-defence-landscape-programmes-example-innovation-programme",
+   "title": "Example Innovation Programme"
+  },
+  {
+   "body": "# Example Regional Defence Cluster\n\nA made-up cluster.",
+   "id": "CRM/networks/Example Regional Defence Cluster",
+   "kind": "cluster",
+   "links": [],
+   "path": "CRM/networks/Example Regional Defence Cluster.md",
+   "slug": "crm-networks-example-regional-defence-cluster",
+   "title": "Example Regional Defence Cluster"
+  },
+  {
+   "body": "# Example Defence Business\n\nThe worked example.",
+   "id": "Context/Example Defence Business",
+   "kind": "example-business",
+   "links": [],
+   "path": "Context/Example Defence Business.md",
+   "slug": "context-example-defence-business",
+   "title": "Example Defence Business"
+  }
+ ],
+ "schema_version": "1.0.0",
+ "withheld": [
+  {
+   "id": "Intelligence/events/Example Defence Expo/About Example Defence Expo",
+   "reasons": [
+    "placeholder"
+   ]
+  }
+ ]
+}

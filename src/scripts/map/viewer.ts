@@ -344,6 +344,12 @@ export async function startViewer(): Promise<void> {
     clear.type = 'button';
     clear.addEventListener('click', clearSelection);
     actions.append(fromHere, toHere, clear);
+    const pageHref = listButtons.get(id)?.dataset.page;
+    if (pageHref) {
+      const read = el('a', { className: 'map-btn selected-read', text: 'Read the page' });
+      read.href = pageHref;
+      actions.prepend(read);
+    }
     selectionBody.append(actions);
     if (c.total === 0) {
       selectionBody.append(el('p', { className: 'map-note', text: 'This page has no connections on the map.' }));

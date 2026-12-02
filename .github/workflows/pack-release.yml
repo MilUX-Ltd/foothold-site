@@ -1,0 +1,49 @@
+# Once a day: is there a pack release newer than the one data/release.json offers? If so,
+# open an issue (one at a time) so the maintainer can update the file by a reviewed pull
+# request (ADR 0006): `node scripts/pack-release.mjs --write` writes it. The site, the
+# reference pages and the connector then build from that release's tag (ADR 0010).
+#
+# It opens an issue rather than a pull request, because a pull request opened with the
+# workflow's own token does not start the required checks. Read-only apart from issues.
+name: pack-release
+
+on:
+  schedule:
+    - cron: '20 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  newer-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Look for a newer release, and open an issue if there is one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set +e
+          out="$(node scripts/pack-release.mjs --check)"
+          code=$?
+          set -e
+          echo "$out"
+          if [ "$code" = "3" ]; then
+            title="A newer Foothold pack release is out"
+            open="$(gh issue list --state open --search "in:title \"$title\"" --json number --jq 'length')"
+            if [ "$open" = "0" ]; then
+              gh issue create --title "$title" --body "$out. Run \`node scripts/pack-release.mjs --write\`, check the diff and open a pull request; the site, the reference pages and the connector then build from the new release."
+            fi
+          elif [ "$code" != "0" ]; then
+            exit "$code"
+          fi

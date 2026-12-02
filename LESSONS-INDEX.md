@@ -18,3 +18,4 @@
 | 2026-11-27 | Playwright and aria-disabled | Playwright will not press an aria-disabled button without `force` |
 | 2026-11-27 | Labels on a lit job | A step can light hundreds of pages; label only the larger, keep lit labels clear |
 | 2026-11-28 | Two builds in the tests | Preview serves the config's output folder; Playwright starts web servers in order |
+| 2026-12-02 | Lockfile on macOS | npm rewrites the lockfile and drops Linux-only optional entries; merge new entries into main's lockfile instead |
