@@ -49,7 +49,12 @@ test('4. the page links to its place on the map, and the map links back', async 
   const list = page.getByRole('region', { name: 'Every page on the map' });
   await expect(list.getByRole('link', { name: 'Read Ministry of Defence' })).toHaveAttribute('href', MOD);
   await list.getByRole('button', { name: 'Ministry of Defence', exact: true }).click();
-  await expect(page.locator('#selection-body').getByRole('link', { name: 'Read the page' })).toHaveAttribute('href', MOD);
+  const read = page.locator('#selection-body').getByRole('link', { name: 'Read the page' });
+  await expect(read).toHaveAttribute('href', MOD);
+  // The link sits in a row of buttons, so its label is centred the way theirs are.
+  await expect(read).toHaveCSS('align-items', 'center');
+  const [link, button] = await Promise.all([read.boundingBox(), page.locator('#selection-body').getByRole('button', { name: 'Path from here' }).boundingBox()]);
+  expect(Math.abs(link!.height - button!.height)).toBeLessThanOrEqual(1);
 });
 
 test('5. the list of pages links to every page, and the top bar links to the list', async ({ page }) => {

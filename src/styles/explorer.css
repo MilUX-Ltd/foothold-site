@@ -350,7 +350,7 @@ svg.gl-tile { flex: none; display: block; overflow: visible; }
 /* A link to the page's text, where the pack serves it (ADR 0010). */
 .node-read { margin-left: 8px; font-size: 13px; color: var(--ink-3); }
 .node-read:hover { color: var(--ink); }
-.selected-read { text-decoration: none; }
+.selected-read { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 
 /* Fields */
 .field { display: grid; gap: 4px; margin-bottom: 10px; }
