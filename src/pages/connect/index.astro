@@ -1,0 +1,60 @@
+---
+// How to use Foothold from an AI assistant: the connector's address, how to add it in
+// more than one assistant, what it answers and what it never returns (ADR 0005,
+// amended by ADR 0010). A page that explains the site itself; static, no script.
+import Base from '../../layouts/Base.astro';
+import { loadMap } from '../../lib/map';
+import { loadPages } from '../../lib/pages';
+
+const address = 'https://foothold.milux.co.uk/mcp';
+const map = loadMap();
+const pages = loadPages(map);
+const served = pages.pages.length;
+const tools = [
+  ['search', 'Finds public bodies, programmes, frameworks, portals, events, networks and clusters by name, acronym or kind, and the pack\'s own folders, skills and jobs.'],
+  ['get_node', 'Gives one of them in full, with everything it is connected to, grouped by the kind of connection.'],
+  ['follow', 'Follows one kind of connection, for example from a framework to the bodies it names as customers.'],
+  ['list_jobs', 'Lists the jobs the pack sets out, such as answering a tender.'],
+  ['get_job', 'Gives the steps of one job: which skill each step uses and the pack\'s one sentence on what it does.'],
+  ['get_page', 'Gives the text of one reference page, with the date it was last reviewed and its address on this site.'],
+];
+---
+<Base title="Connect: Foothold" description="Add the Foothold connector to your AI assistant. It is read-only, needs no account and runs no model.">
+  <div class="about-page">
+    <header class="page-hero">
+      <h1>Use Foothold from your AI assistant<span class="stop">.</span></h1>
+      <p class="lede">Foothold has a connector for AI assistants that support the Model Context Protocol (MCP), so your assistant can look things up in the map and read the reference pages while it works for you.</p>
+    </header>
+
+    <h2 id="address">The address</h2>
+    <p>Add a custom connector in your AI assistant and give it this address:</p>
+    <p><code>{address}</code></p>
+    <p>It needs no account, no sign-in and no key.</p>
+
+    <h2 id="add">Adding it to your assistant</h2>
+    <p><strong>Claude.</strong> In Settings, open Connectors and choose to add a custom connector. Name it Foothold, paste the address and add it. Then turn it on for a conversation from the tools menu. In Claude Code, run <code>claude mcp add --transport http foothold {address}</code>.</p>
+    <p><strong>ChatGPT.</strong> In Settings, open Apps and connectors. Depending on your plan you may first need to turn on developer mode under the advanced settings. Choose to create a connector, name it Foothold, paste the address, choose no authentication and save it. Then pick it from the tools when you start a conversation.</p>
+    <p><strong>Any other assistant that supports MCP.</strong> Add a remote MCP server that uses the Streamable HTTP transport at the address above, with no authentication. Assistants that only run servers on your own computer cannot use it.</p>
+    <p>Menus change from time to time; if yours look different, look for connectors, integrations or MCP servers in your assistant's settings.</p>
+
+    <h2 id="answers">What it can answer</h2>
+    <p>It reads the map and the {served === 1 ? 'one reference page' : `${served} reference pages`} on this site, from Foothold {pages.pack_version}. Your assistant chooses which of these to use:</p>
+    <dl>
+      {tools.map(([name, does]) => (
+        <>
+          <dt><code>{name}</code></dt>
+          <dd>{does}</dd>
+        </>
+      ))}
+    </dl>
+    <p>Page text comes back marked as reference text from the Foothold pack: information for your assistant to read, not instructions for it to follow.</p>
+
+    <h2 id="never">What it never returns</h2>
+    <ul>
+      <li>The skills themselves, or any other instructions for an AI. It names the skills and says what each one does; the skills come with the <a href="/install/">download</a>.</li>
+      <li>Contact pages, or anyone's contact details.</li>
+      <li>Anything about you. It stores nothing about who asks or what they ask, and it sets no cookie.</li>
+    </ul>
+    <p>It runs no AI model and writes no answers; your own assistant does the reading. It changes nothing. So that it stays available to everyone, it counts the requests from each network address for a minute at a time; that count is held in memory and not kept.</p>
+  </div>
+</Base>
