@@ -12,7 +12,9 @@ const RULES = [
   { name: 'a decision-log id', pattern: /\bD-[a-z0-9]{5}(?![a-z0-9])/ },
   { name: 'a card-number reference', pattern: /\bcards?\s*(?:no\.?|number|#|=)?\s*#?\d{3,}/i },
   { name: 'a private vault path', pattern: /Initiatives\/|~\/AI\b|\/AI\/MilUX|agent-con[f]ig/ },
-  { name: 'an absolute home path', pattern: /\/Users\/[^\s/]+|\/home\/[^\s/]+|[A-Za-z]:\\Users\\/ },
+  // A path inside a web address (example.com/news/home/...) is not a home folder, so the
+  // slash must not follow a letter, digit, dot or hyphen.
+  { name: 'an absolute home path', pattern: /(?<![A-Za-z0-9._-])\/Users\/[^\s/]+|(?<![A-Za-z0-9._-])\/home\/[^\s/]+|[A-Za-z]:\\Users\\/ },
 ];
 const EM_DASH = { name: 'an em-dash', pattern: /\u2014/ };
 

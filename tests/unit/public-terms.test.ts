@@ -32,6 +32,10 @@ describe('public-terms guard', () => {
   it('refuses an absolute home path', () => {
     expect(findProblems(`cd ${homePath}`)).toEqual(['an absolute home path']);
   });
+  it('does not mistake a path inside a web address for a home folder', () => {
+    expect(findProblems('[Source](https://www.example.com/news/' + 'ho' + 'me/2025/story)')).toEqual([]);
+    expect(findProblems('see https://example.com/' + 'Us' + 'ers/guide')).toEqual([]);
+  });
   it('refuses an em-dash in repository text but not in built output', () => {
     expect(findProblems(`a ${emDash} b`)).toEqual(['an em-dash']);
     expect(findProblems(`a ${emDash} b`, { built: true })).toEqual([]);
