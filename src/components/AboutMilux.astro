@@ -1,0 +1,23 @@
+---
+// About MilUX and Matt Odell: who makes Foothold, with Matt's photo, a button to
+// book an intro call and a small LinkedIn button. The two shared paragraphs
+// are the same on Tally, Foothold and Alexandria; the site's own paragraph
+// comes in the slot. Wording approved by Matt, 2 December 2026.
+const CALENDLY_URL = 'https://calendly.com/milux-matt';
+const LINKEDIN_URL = 'https://www.linkedin.com/in/maodell/';
+---
+<section class="founder" aria-labelledby="founder-heading">
+  <h2 id="founder-heading">About MilUX and Matt Odell</h2>
+  <div class="founder-body">
+    <img class="founder-photo" src="/about/matt-odell.jpg" alt="Matt Odell, founder of MilUX" width="160" height="160" />
+    <div class="founder-text">
+      <p>Foothold is made by <a href="https://milux.co.uk/">MilUX</a>, a small design and delivery consultancy for defence and security that I started in 2019 after 16 years in the regular army, and I still serve in the Army Reserve.</p>
+      <p>We help defence teams build the right thing and then get it into the hands of the people who depend on it. I lead every piece of work myself, and my own background is delivery, so when a job needs a skill I do not have I bring in an associate who does and I tell you who they are.</p>
+      <slot />
+      <p class="founder-actions">
+        <a class="btn btn-primary" href={CALENDLY_URL}>Book an intro call</a>
+        <a class="btn btn-secondary btn-sm" href={LINKEDIN_URL}>LinkedIn</a>
+      </p>
+    </div>
+  </div>
+</section>
