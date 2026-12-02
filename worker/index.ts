@@ -5,8 +5,9 @@
 import map from '../.foothold/foothold-map.json';
 import pages from '../.foothold/foothold-pages.json';
 import type { FootholdMap } from '../src/lib/map';
+import type { PagesFile } from '../src/lib/pages';
 import { createWorker } from './app';
-import { loadData, type PagesFile } from './foothold';
+import { loadData } from './foothold';
 
 export { McpRateLimiter } from './mcp-limiter';
 

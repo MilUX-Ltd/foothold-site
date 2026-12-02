@@ -12,6 +12,7 @@
 //     own fields is returned for any node;
 //   - a job's steps carry the skill's name and the pack's one sentence only.
 import type { FootholdMap, MapNode } from '../src/lib/map';
+import type { PagesFile, ReferencePage as Page } from '../src/lib/pages';
 import { UNSERVED_PATHS } from '../src/lib/pages-schema.mjs';
 
 export const SITE = 'https://foothold.milux.co.uk';
@@ -25,24 +26,6 @@ export const JOB_NOT_FOUND = 'Job not found. Use list_jobs for the job ids.';
 
 /** An error whose message is a fixed sentence, safe to return to the caller. */
 export class ToolError extends Error {}
-
-export interface Page {
-  id: string;
-  slug: string;
-  path: string;
-  title: string;
-  kind: string;
-  body: string;
-  links: string[];
-  last_reviewed?: string;
-}
-
-export interface PagesFile {
-  schema_version: string;
-  pack_version: string;
-  pages: Page[];
-  withheld: { id: string; reasons: string[] }[];
-}
 
 export interface Loaded {
   map: FootholdMap;
