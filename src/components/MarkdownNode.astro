@@ -1,0 +1,58 @@
+---
+// Draws one node of a Markdown tree from the pack's page text, and its children. Every
+// piece of text goes through Astro's escaping; raw HTML in the source is shown as text,
+// images as their description, and only page, web and mail links become links.
+import type { Nodes } from 'mdast';
+import { linkTarget } from '../lib/pages';
+import MarkdownNode from './MarkdownNode.astro';
+
+interface Props {
+  node: Nodes;
+  slugs: Set<string>;
+}
+const { node, slugs } = Astro.props;
+const kids = 'children' in node ? (node.children as Nodes[]) : [];
+const level = node.type === 'heading' ? Math.min(6, node.depth + 1) : 0;
+const target = node.type === 'link' ? linkTarget(node.url, slugs) : null;
+const align = node.type === 'table' ? node.align ?? [] : [];
+---
+{node.type === 'root' && kids.map((k) => <MarkdownNode node={k} slugs={slugs} />)}
+{node.type === 'paragraph' && <p>{kids.map((k) => <MarkdownNode node={k} slugs={slugs} />)}</p>}
+{node.type === 'heading' && level === 2 && <h2>{kids.map((k) => <MarkdownNode node={k} slugs={slugs} />)}</h2>}
+{node.type === 'heading' && level === 3 && <h3>{kids.map((k) => <MarkdownNode node={k} slugs={slugs} />)}</h3>}
+{node.type === 'heading' && level === 4 && <h4>{kids.map((k) => <MarkdownNode node={k} slugs={slugs} />)}</h4>}
+{node.type === 'heading' && level === 5 && <h5>{kids.map((k) => <MarkdownNode node={k} slugs={slugs} />)}</h5>}
+{node.type === 'heading' && level === 6 && <h6>{kids.map((k) => <MarkdownNode node={k} slugs={slugs} />)}</h6>}
+{node.type === 'text' && node.value}
+{node.type === 'html' && node.value}
+{node.type === 'inlineCode' && <code>{node.value}</code>}
+{node.type === 'code' && <pre><code>{node.value}</code></pre>}
+{node.type === 'emphasis' && <em>{kids.map((k) => <MarkdownNode node={k} slugs={slugs} />)}</em>}
+{node.type === 'strong' && <strong>{kids.map((k) => <MarkdownNode node={k} slugs={slugs} />)}</strong>}
+{node.type === 'delete' && <del>{kids.map((k) => <MarkdownNode node={k} slugs={slugs} />)}</del>}
+{node.type === 'break' && <br />}
+{node.type === 'thematicBreak' && <hr />}
+{node.type === 'blockquote' && <blockquote>{kids.map((k) => <MarkdownNode node={k} slugs={slugs} />)}</blockquote>}
+{node.type === 'list' && node.ordered && <ol start={node.start ?? undefined}>{kids.map((k) => <MarkdownNode node={k} slugs={slugs} />)}</ol>}
+{node.type === 'list' && !node.ordered && <ul>{kids.map((k) => <MarkdownNode node={k} slugs={slugs} />)}</ul>}
+{node.type === 'listItem' && <li>{kids.map((k) => <MarkdownNode node={k} slugs={slugs} />)}</li>}
+{node.type === 'table' && (
+  <div class="ref-table-wrap" tabindex="0" role="region" aria-label="Table">
+    <table>
+      <thead>
+        <tr>{(kids[0] && 'children' in kids[0] ? (kids[0].children as Nodes[]) : []).map((cell, i) => <th scope="col" data-align={align[i] ?? undefined}>{'children' in cell && (cell.children as Nodes[]).map((k) => <MarkdownNode node={k} slugs={slugs} />)}</th>)}</tr>
+      </thead>
+      <tbody>
+        {kids.slice(1).map((row) => <tr>{'children' in row && (row.children as Nodes[]).map((cell, i) => <td data-align={align[i] ?? undefined}>{'children' in cell && (cell.children as Nodes[]).map((k) => <MarkdownNode node={k} slugs={slugs} />)}</td>)}</tr>)}
+      </tbody>
+    </table>
+  </div>
+)}
+{node.type === 'link' && target?.kind === 'page' && <a href={target.href}>{kids.map((k) => <MarkdownNode node={k} slugs={slugs} />)}</a>}
+{node.type === 'link' && target?.kind === 'external' && <a href={target.href} rel="noopener nofollow">{kids.map((k) => <MarkdownNode node={k} slugs={slugs} />)}</a>}
+{node.type === 'link' && target?.kind === 'text' && kids.map((k) => <MarkdownNode node={k} slugs={slugs} />)}
+{node.type === 'image' && (node.alt ?? '')}
+{node.type === 'linkReference' && kids.map((k) => <MarkdownNode node={k} slugs={slugs} />)}
+{node.type === 'imageReference' && (node.alt ?? '')}
+{node.type === 'footnoteReference' && <sup>[{node.label ?? node.identifier}]</sup>}
+{node.type === 'footnoteDefinition' && <div class="ref-footnote"><span class="mono">[{node.label ?? node.identifier}]</span> {kids.map((k) => <MarkdownNode node={k} slugs={slugs} />)}</div>}

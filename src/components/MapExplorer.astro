@@ -24,6 +24,7 @@ import { DRAWN_VIEWS, VIEW_LABELS } from '../lib/graph/view-common';
 import { mapScene, narrowTreeScene, RELATION_WORDS } from '../lib/graph/view-scenes';
 import { sceneProblems } from '../lib/graph/view-scene';
 import { hasRelease, loadRelease } from '../lib/release';
+import { loadPages, pageAddresses } from '../lib/pages';
 
 interface Props {
   /** Open in the landing state, with the headline over the map. */
@@ -38,6 +39,8 @@ const routes = listRoutes(map);
 const summary = facts(map);
 // The headline's second button leads to the install page once there is a release to offer.
 const released = hasRelease(loadRelease());
+// Each served reference page's address, so the list and the selection can link to it (ADR 0010).
+const addresses = pageAddresses(loadPages(map));
 const strip = [
   { label: 'Defence pages', value: summary.defencePages.toLocaleString('en-GB') },
   { label: 'Skills', value: summary.skills.toLocaleString('en-GB') },
@@ -439,7 +442,7 @@ const mapLines = ['parent', 'customer', 'operator', 'service', 'reads', 'writes'
             <h3>{kindLabel(g.kind)} <span class="legend-count">{g.nodes.length}</span> <span class="mono list-layer">{layerLabel(g.layer)}</span></h3>
             <ul>
               {g.nodes.map((node) => (
-                <li><button type="button" class="node-button" data-id={node.id}>{node.name}</button></li>
+                <li><button type="button" class="node-button" data-id={node.id} data-page={addresses.get(node.id)}>{node.name}</button>{addresses.has(node.id) && <a class="node-read" href={addresses.get(node.id)} aria-label={`Read ${node.name}`}>Read</a>}</li>
               ))}
             </ul>
           </div>

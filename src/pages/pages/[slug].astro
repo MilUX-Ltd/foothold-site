@@ -1,0 +1,80 @@
+---
+// One reference page from the pack (ADR 0010), built at build time from the checked pages
+// file. The text is drawn from a Markdown tree by MarkdownNode.astro, which escapes it; the
+// page's named connections come from the map, and it links back to its place on the map.
+import '../../styles/reference.css';
+import Base from '../../layouts/Base.astro';
+import MarkdownNode from '../../components/MarkdownNode.astro';
+import { edgesFor, loadMap } from '../../lib/map';
+import { kindName } from '../../lib/graph/model';
+import { typeLabel } from '../../lib/graph/connections';
+import { isQuietType } from '../../lib/graph/edge-filter';
+import { loadPages, pageAddresses, parseBody, type ReferencePage } from '../../lib/pages';
+import { hasRelease, loadRelease } from '../../lib/release';
+
+export function getStaticPaths() {
+  const map = loadMap();
+  return loadPages(map).pages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+
+interface Props {
+  page: ReferencePage;
+}
+const { page } = Astro.props;
+const map = loadMap();
+const pages = loadPages(map);
+const slugs = new Set(pages.pages.map((p) => p.slug));
+const addresses = pageAddresses(pages);
+const tree = parseBody(page.body);
+// The page's own title is the h1, so a first heading that repeats it is left out.
+const first = tree.children[0];
+if (first && first.type === 'heading' && first.depth === 1) tree.children.shift();
+const edges = edgesFor(map, page.id);
+const named = [
+  ...edges.outgoing.filter((g) => !isQuietType(g.type)).map((g) => ({ label: typeLabel(g.type, 'outgoing'), items: g.items })),
+  ...edges.incoming.filter((g) => !isQuietType(g.type)).map((g) => ({ label: typeLabel(g.type, 'incoming'), items: g.items })),
+];
+const released = hasRelease(loadRelease());
+const mapHref = `/map/?node=${encodeURIComponent(page.id)}`;
+const kind = kindName(page.kind);
+const description = `${page.title}: a ${kind} page from Foothold, the free pack for small UK defence businesses.`;
+---
+<Base title={`${page.title}: Foothold`} description={description}>
+  <article class="ref-page">
+    <header class="page-hero ref-hero">
+      <p class="ref-kicker"><a href="/pages/">Reference pages</a> <span aria-hidden="true">/</span> {kind.charAt(0).toUpperCase() + kind.slice(1)}</p>
+      <h1>{page.title}</h1>
+      <p class="ref-meta mono">
+        From Foothold {pages.pack_version}{page.last_reviewed && <>, last reviewed <time datetime={page.last_reviewed}>{page.last_reviewed}</time></>}
+      </p>
+      <p class="ref-actions">
+        <a class="btn" href={mapHref}>See it on the map</a>
+        {released && <a class="btn btn-primary" href="/install/">Get Foothold</a>}
+      </p>
+    </header>
+
+    <div class="ref-layout">
+      <div class="ref-body">
+        <MarkdownNode node={tree} slugs={slugs} />
+      </div>
+      {named.length > 0 && (
+        <aside class="ref-connections" aria-labelledby="ref-connections-heading">
+          <h2 id="ref-connections-heading">Named connections</h2>
+          {named.map((group) => (
+            <section>
+              <h3>{group.label.charAt(0).toUpperCase() + group.label.slice(1)}</h3>
+              <ul>
+                {group.items.map(({ node }) => {
+                  const href = addresses.get(node.id);
+                  return <li>{href ? <a href={href}>{node.name}</a> : node.name}</li>;
+                })}
+              </ul>
+            </section>
+          ))}
+        </aside>
+      )}
+    </div>
+
+    <p class="ref-note">This page is reference text from the Foothold pack, as it was released. In your own copy you can add to it and keep it current.</p>
+  </article>
+</Base>

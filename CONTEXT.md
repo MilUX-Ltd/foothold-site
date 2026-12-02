@@ -32,13 +32,15 @@
 - **Release**: a tagged release of the pack, `vX.Y.Z`, holding `foothold-X.Y.Z.zip` and `SHA256SUMS.txt` (the zip's checksum). Built by the pack's pipeline, never by hand. See `docs/adr/0006-install-by-zip-or-github-from-tagged-releases.md`.
 - **Release file**: `data/release.json` in this repository: the release the install page offers, or a statement that there is none yet. It is the second, separate place a release's checksum is recorded; it changes only by a reviewed pull request.
 - **Install page**: `/install/`, the two routes to the release (download the zip, or a prompt that asks an AI tool to fetch it) with what you need and what you will have. Built in both states; with no release yet it says so and offers no button and no prompt. "Install" in the top bar and "Get Foothold" on the home page appear only once there is a release.
+- **Reference page**: the text of one defence-layer page in the pack, built by the pack into `data/foothold-pages.json` and shown at `/pages/<slug>/` (ADR 0010). Skills, contacts, company pages other than the worked example, and templates are never reference pages. The list of them is at `/pages/`.
+- **Pages file**: `data/foothold-pages.json` in the pack: `schema_version`, `pack_version`, `pages` (each with `id`, `slug`, `path`, `title`, `kind`, `body`, `links` and sometimes `last_reviewed`) and `withheld` (ids the pack kept back, with reasons). Checked by `src/lib/pages-schema.mjs` against the checked map; it fails closed.
 - **Fixture**: a small hand-made map file in `tests/fixtures/` that tests and CI build from, so they never touch the network.
 
 ## The data contract
 
 ### Where the file comes from
 
-`scripts/fetch-data.mjs` fetches `https://raw.githubusercontent.com/MilUX-Ltd/foothold/<ref>/data/foothold-map.json`, where `<ref>` is the environment variable `FOOTHOLD_DATA_REF` (default `main`). With `FOOTHOLD_DATA_SOURCE=fixture` it reads `tests/fixtures/foothold-map.json` and touches no network. It checks the file with `src/lib/map-schema.mjs` and writes the checked copy to `.foothold/foothold-map.json` (not committed), which the build reads. A file that fails the check stops the build with a clear message and a non-zero exit.
+`scripts/fetch-data.mjs` fetches `https://raw.githubusercontent.com/MilUX-Ltd/foothold/<ref>/data/foothold-map.json` and, from the same ref, `data/foothold-pages.json`. `<ref>` is the environment variable `FOOTHOLD_DATA_REF`; by default it is the tag of the release `data/release.json` names (`vX.Y.Z`), so the map and the pages match the zip the install page offers, or `main` when there is no release. A release that predates the pages file gives no pages. With `FOOTHOLD_DATA_SOURCE=fixture` it reads `tests/fixtures/foothold-map.json` and touches no network. It checks the file with `src/lib/map-schema.mjs` and writes the checked copy to `.foothold/foothold-map.json` (not committed), which the build reads. A file that fails the check stops the build with a clear message and a non-zero exit.
 
 ### Fields
 

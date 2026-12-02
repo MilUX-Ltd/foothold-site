@@ -12,6 +12,7 @@ const released = hasRelease(loadRelease());
   <nav class="site-nav" aria-label="Site">
     <ul>
       <li><a href="/map/" aria-current={here.startsWith('/map') ? 'page' : undefined}>Map</a></li>
+      <li><a href="/pages/" aria-current={here.startsWith('/pages') ? 'page' : undefined}>Pages</a></li>
       {released && <li><a href="/install/" aria-current={here.startsWith('/install') ? 'page' : undefined}>Install</a></li>}
       <li><a href="/about/" aria-current={here.startsWith('/about') ? 'page' : undefined}>About</a></li>
     </ul>

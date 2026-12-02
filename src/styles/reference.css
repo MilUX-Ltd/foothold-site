@@ -1,0 +1,49 @@
+/* The reference pages (src/pages/pages/): one page of the pack's text, and the list of
+   them. Built from the shared pieces in base.css. The text is set for reading: a measure
+   near 70 characters, generous line height, tables that scroll inside their box. */
+
+.ref-hero { margin-bottom: 28px; }
+.ref-kicker { margin: 0 0 10px; font-size: 14.5px; color: var(--ink-3); }
+.ref-kicker a { color: var(--ink-2); }
+.ref-meta { margin: 8px 0 18px; font-size: 13.5px; color: var(--ink-3); }
+.ref-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+
+.ref-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+.ref-body { max-width: 44rem; font-size: 17px; line-height: 1.65; color: var(--ink-2); overflow-wrap: anywhere; }
+.ref-body h2 { margin: 32px 0 10px; font-size: 24px; color: var(--ink); }
+.ref-body h3 { margin: 26px 0 8px; font-size: 19px; color: var(--ink); }
+.ref-body h4, .ref-body h5, .ref-body h6 { margin: 22px 0 6px; font-size: 17px; color: var(--ink); }
+.ref-body p, .ref-body ul, .ref-body ol, .ref-body blockquote { margin: 0 0 14px; }
+.ref-body li + li { margin-top: 4px; }
+.ref-body strong { color: var(--ink); }
+.ref-body blockquote { padding: 10px 16px; border-left: 3px solid var(--forest); background: var(--white); }
+.ref-body blockquote p:last-child { margin-bottom: 0; }
+.ref-body code { font-family: var(--font-mono); font-size: 0.9em; }
+.ref-body pre { padding: 12px 14px; overflow-x: auto; background: var(--white); border: 1px solid var(--line); }
+.ref-body hr { margin: 28px 0; border: 0; border-top: 1px solid var(--line); }
+
+.ref-table-wrap { margin: 0 0 18px; overflow-x: auto; border: 1px solid var(--line); background: var(--white); }
+.ref-table-wrap:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+.ref-body table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+.ref-body th, .ref-body td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.ref-body th { color: var(--ink); background: var(--paper); }
+.ref-body tr:last-child td { border-bottom: 0; }
+.ref-body [data-align='right'] { text-align: right; }
+.ref-body [data-align='center'] { text-align: center; }
+
+.ref-connections { align-self: start; padding: 18px 20px; background: var(--white); border: 1.5px solid var(--ink); box-shadow: var(--shadow-card); }
+.ref-connections h2 { margin: 0 0 8px; font-size: 19px; }
+.ref-connections h3 { margin: 14px 0 4px; font-size: 14.5px; color: var(--ink-3); }
+.ref-connections ul { margin: 0; padding-left: 18px; font-size: 15px; }
+
+.ref-note { max-width: 44rem; margin: 36px 0 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--ink-3); }
+
+.ref-index { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 40px; }
+.ref-index h2 { margin: 24px 0 8px; font-size: 21px; }
+.ref-index ul { margin: 0; padding-left: 18px; columns: 1; }
+.ref-index li { break-inside: avoid; margin-bottom: 4px; }
+
+@media (min-width: 62rem) {
+  .ref-layout { grid-template-columns: minmax(0, 1fr) 18rem; }
+  .ref-index ul { columns: 2; column-gap: 32px; }
+}

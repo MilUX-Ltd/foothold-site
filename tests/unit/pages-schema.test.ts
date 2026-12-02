@@ -6,7 +6,7 @@ import { validatePages, pageHref } from '../../src/lib/pages-schema.mjs';
 
 const fixture = () => JSON.parse(readFileSync(new URL('../fixtures/foothold-pages.json', import.meta.url), 'utf8'));
 const map = () => JSON.parse(readFileSync(new URL('../fixtures/foothold-map.json', import.meta.url), 'utf8'));
-const ids = () => new Set(map().nodes.map((n: { id: string }) => n.id));
+const ids = () => new Set<string>(map().nodes.map((n: { id: string }) => n.id));
 
 function problems(change: (d: ReturnType<typeof fixture>) => void) {
   const data = fixture();

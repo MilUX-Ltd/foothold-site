@@ -5,6 +5,10 @@ All notable changes to the Foothold site. Versions follow semantic versioning.
 ## [Unreleased]
 
 ### Added
+- Reference pages (ADR 0010): every reference page the pack serves is shown at `/pages/<slug>/`, with its kind, the pack version, its last reviewed date, its named connections, a link to its place on the map and, once there is a release, "Get Foothold". The list of them is at `/pages/`, linked from the top bar as "Pages". The map's list and its selected page link to each page. Pack text is parsed as Markdown and drawn from the tree, so markup in it is shown as text; only page, web and mail links become links.
+- The build reads the pack at the tag of the release the install page offers, so the map and the pages match the zip; `src/lib/pages-schema.mjs` checks the pages file and fails closed.
+- A daily job (`.github/workflows/pack-release.yml`) opens an issue when a newer pack release is out; `node scripts/pack-release.mjs --write` writes `data/release.json` for it.
+- Dependencies: `mdast-util-from-markdown`, `mdast-util-gfm` and `micromark-extension-gfm`, pinned, to read the pages' Markdown.
 - A preview image for links shared on LinkedIn, Slack and elsewhere: `public/og-image.png` (1200 x 627), with Open Graph and Twitter card tags on every page giving the page's own title, description and address.
 - Wording brought into line with Tally, the reference for the MilUX resources: "AI assistant" where the pages said "AI tool", "no account" where they said "no sign-up", and browser titles as the page name, a colon and "Foothold".
 - A new About page (`/about/`), in the top bar: how Foothold fits with Tally, Alexandria and synoia, with a link to the page on milux.co.uk that explains the four, and how this site was built.
