@@ -125,21 +125,34 @@ jobs:
     needs: checks
     runs-on: ubuntu-latest
     steps:
+      # Pull requests from Dependabot, and from forks, get no deploy token, so the
+      # preview is skipped for them and the job stays green. Lint, build and tests
+      # still run on them in the jobs above. Only whether the token is present is
+      # read here, never its value.
+      - name: Is there a deploy token?
+        id: token
+        env:
+          PRESENT: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        run: |
+          echo "present=$PRESENT" >> "$GITHUB_OUTPUT"
+          if [ "$PRESENT" != "true" ]; then
+            echo "No deploy token for this pull request (Dependabot or a fork), so no preview is deployed." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: vars.DEPLOY_ENABLED == 'true'
+        if: vars.DEPLOY_ENABLED == 'true' && steps.token.outputs.present == 'true'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        if: vars.DEPLOY_ENABLED == 'true'
+        if: vars.DEPLOY_ENABLED == 'true' && steps.token.outputs.present == 'true'
         with:
           node-version: 24
           cache: npm
       - name: Install dependencies
-        if: vars.DEPLOY_ENABLED == 'true'
+        if: vars.DEPLOY_ENABLED == 'true' && steps.token.outputs.present == 'true'
         run: npm ci
       - name: Build
-        if: vars.DEPLOY_ENABLED == 'true'
+        if: vars.DEPLOY_ENABLED == 'true' && steps.token.outputs.present == 'true'
         run: npm run build
       - name: Deploy pull request preview
-        if: vars.DEPLOY_ENABLED == 'true'
+        if: vars.DEPLOY_ENABLED == 'true' && steps.token.outputs.present == 'true'
         id: upload
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -155,7 +168,7 @@ jobs:
           echo "preview-url=$url" >> "$GITHUB_OUTPUT"
           echo "Preview URL: $url" >> "$GITHUB_STEP_SUMMARY"
       - name: Check headers and smoke on the preview URL
-        if: vars.DEPLOY_ENABLED == 'true' && steps.upload.outputs.preview-url != ''
+        if: vars.DEPLOY_ENABLED == 'true' && steps.token.outputs.present == 'true' && steps.upload.outputs.preview-url != ''
         run: node scripts/check-deploy.mjs --preview "${{ steps.upload.outputs.preview-url }}"
 
   deploy-production:
