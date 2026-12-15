@@ -4,6 +4,9 @@ All notable changes to the Foothold site. Versions follow semantic versioning.
 
 ## [Unreleased]
 
+### Pipeline
+- The pull request preview is skipped, and the job stays green, when the pull request gets no deploy token. That is every Dependabot pull request, since Dependabot sees only its own secret store, and any pull request from a fork. Lint, type check, tests, the build and the accessibility floor still run on them. The job reads only whether the token is present, never its value. Before this, every Dependabot pull request failed at the preview deploy.
+
 ### Fixed
 Three fixes approved by the maintainer, 2 December 2026.
 - The home page's fact strip says "Reference pages" with the number of readable reference pages (358 with pack 2.8.0), where it said "Defence pages" with the number of defence map nodes (360, which includes a placeholder and a template the pack withholds). The home, Pages and Connect pages now take the number from one function, `referencePageCount` in `src/lib/pages.ts`, so they cannot disagree.
