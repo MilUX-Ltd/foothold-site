@@ -1,7 +1,7 @@
 {
   "status": "released",
-  "version": "2.8.2",
-  "zip": "https://github.com/MilUX-Ltd/foothold/releases/download/v2.8.2/foothold-2.8.2.zip",
-  "sha256": "a438cddf1d5ba459c241ef5ce1a2d1bb47a5b1ec31332a8b86b2df5f3b1569e2",
-  "size_bytes": 2952526
+  "version": "2.8.3",
+  "zip": "https://github.com/MilUX-Ltd/foothold/releases/download/v2.8.3/foothold-2.8.3.zip",
+  "sha256": "77ef07a272e09ee3268bdd3793eb3809295553f18c4b770c49b580e0f4bfe6b3",
+  "size_bytes": 2952532
 }
