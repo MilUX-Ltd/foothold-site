@@ -22,7 +22,7 @@ Versions are pinned exactly in `package.json`; change them only by a reviewed pu
 
 - Astro 7.4.13, static output, TypeScript 6.0.3. Client-side JavaScript only as bundled modules, because the content security policy forbids inline script. Today that is the map explorer and the install page's copy button.
 - zod 4.6.7 holds the data contract (`src/lib/map-schema.mjs`), shared by the build step, the page code and the tests.
-- Cloudflare Workers static assets (`wrangler.jsonc`, assets in `./dist`, wrangler 4.165.0). No routes, bindings or custom domain yet.
+- Cloudflare Workers static assets (`wrangler.jsonc`, assets in `./dist`, wrangler 4.177.0). No routes, bindings or custom domain yet.
 - Tests: Vitest 4.1.12 (logic), Playwright 1.65.1 with @axe-core/playwright 4.14.0 (journeys and accessibility), ESLint 10.15.0.
 - Data: the map and the reference pages, built from the public pack repository `MilUX-Ltd/foothold` at the release's tag at build time (`npm run data`; `FOOTHOLD_DATA_SOURCE=fixture` uses the committed fixture in `tests/fixtures/`). This repository never holds or edits pack content.
 - Node 24 in CI; Node 22 or later locally. Locally: `npm ci`, `npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run build`, `npm run check:public`, `npm run test:e2e`.
